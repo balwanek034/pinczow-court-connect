@@ -9,7 +9,8 @@ import {
   Printer,
   CheckCircle2,
   Send,
-  HelpCircle,
+  Clock,
+  XCircle,
 } from "lucide-react";
 import { PageShell } from "@/components/court/PageShell";
 
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/krs")({
   head: () => ({
     meta: [
       { title: "Krajowy Rejestr Sądowy – Sąd Rejonowy Poznań – Stare Miasto" },
-      { name: "description", content: "Portal Krajowego Rejestru Sądowego: wyszukiwarka podmiotów oraz wnioski o wpis do rejestru." },
+      { name: "description", content: "Portal Krajowego Rejestru Sądowego: wyszukiwarka podmiotów oraz elektroniczne wnioski rejestracyjne." },
     ],
   }),
   component: KrsStrona,
@@ -35,6 +36,23 @@ export interface PodmiotKRS {
   zarzad: string;
   dataRejestracji: string;
   status: "AKTYWNY" | "W LIKWIDACJI" | "WYKREŚLONY";
+}
+
+export interface WniosekKRS {
+  id: string;
+  sygnatura: string;
+  dataWplywu: string;
+  nazwa: string;
+  formaPrawna: string;
+  adres: string;
+  kapital: string;
+  zarzad: string;
+  wnioskodawca: string;
+  kontakt: string;
+  oplataSadowa: string;
+  status: "OCZEKUJE NA ROZPOZNANIE" | "WPISANY DO KRS" | "ZWROT WNIOSKU";
+  krsNadany?: string;
+  uzasadnienieDecyzji?: string;
 }
 
 const STARTOWE_PODMIOTY: PodmiotKRS[] = [
@@ -67,12 +85,13 @@ const STARTOWE_PODMIOTY: PodmiotKRS[] = [
 ];
 
 function KrsStrona() {
-  const [widok, setWidok] = useState<"wybor" | "szukaj" | "wniosek">("wybor");
+  const [widok, setWidok] = useState<"wybor" | "szukaj" | "wniosek" | "status">("wybor");
   const [podmioty, setPodmioty] = useState<PodmiotKRS[]>(STARTOWE_PODMIOTY);
+  const [wnioski, setWnioski] = useState<WniosekKRS[]>([]);
   const [szukaj, setSzukaj] = useState("");
   const [wybranyPodmiot, setWybranyPodmiot] = useState<PodmiotKRS | null>(null);
 
-  // Stan formularza wniosku rejestracyjnego
+  // Formularz
   const [wNazwa, setWNazwa] = useState("");
   const [wForma, setWForma] = useState("Spółka z ograniczoną odpowiedzialnością");
   const [wAdres, setWAdres] = useState("");
@@ -80,15 +99,25 @@ function KrsStrona() {
   const [wZarzad, setWZarzad] = useState("");
   const [wWnioskodawca, setWWnioskodawca] = useState("");
   const [wKontakt, setWKontakt] = useState("");
-  const [zlozonyWniosekSygnatura, setZlozonyWniosekSygnatura] = useState<string | null>(null);
+  const [ostatniWniosek, setOstatniWniosek] = useState<WniosekKRS | null>(null);
+
+  // Sprawdzarka statusu
+  const [szukanaSygnatura, setSzukanaSygnatura] = useState("");
+  const [wynikStatusu, setWynikStatusu] = useState<WniosekKRS | null>(null);
+  const [brakStatusu, setBrakStatusu] = useState(false);
 
   useEffect(() => {
     try {
-      const zapisane = localStorage.getItem("sad_krs");
-      if (zapisane) {
-        setPodmioty(JSON.parse(zapisane));
+      const zapisanePodmioty = localStorage.getItem("sad_krs");
+      if (zapisanePodmioty) {
+        setPodmioty(JSON.parse(zapisanePodmioty));
       } else {
         localStorage.setItem("sad_krs", JSON.stringify(STARTOWE_PODMIOTY));
+      }
+
+      const zapisaneWnioski = localStorage.getItem("sad_krs_wnioski");
+      if (zapisaneWnioski) {
+        setWnioski(JSON.parse(zapisaneWnioski));
       }
     } catch (e) {
       console.error(e);
@@ -109,30 +138,40 @@ function KrsStrona() {
 
   const handleZlozWniosek = (e: React.FormEvent) => {
     e.preventDefault();
-    const losowyNumerKrs = "0000" + Math.floor(100000 + Math.random() * 900000).toString();
-    const losowyNip = "77" + Math.floor(10000000 + Math.random() * 90000000).toString();
-    const losowyRegon = "38" + Math.floor(1000000 + Math.random() * 9000000).toString();
     const sygnaturaSprawy = `VIII Ns-Rej.KRS ${Math.floor(100 + Math.random() * 899)}/26`;
 
-    const nowy: PodmiotKRS = {
+    const nowyWniosek: WniosekKRS = {
       id: Date.now().toString(),
-      krs: losowyNumerKrs,
+      sygnatura: sygnaturaSprawy,
+      dataWplywu: new Date().toLocaleString("pl-PL"),
       nazwa: wNazwa.trim().toUpperCase(),
       formaPrawna: wForma,
-      nip: losowyNip,
-      regon: losowyRegon,
       adres: wAdres.trim(),
       kapital: wKapital.trim() || "50 000,00 PLN",
       zarzad: wZarzad.trim(),
-      dataRejestracji: new Date().toLocaleDateString("pl-PL"),
-      status: "AKTYWNY",
+      wnioskodawca: wWnioskodawca.trim(),
+      kontakt: wKontakt.trim(),
+      oplataSadowa: "500,00 zł (wpis) + 100,00 zł (MSiG) – opłacono znakami sądowymi",
+      status: "OCZEKUJE NA ROZPOZNANIE",
     };
 
-    const lista = [nowy, ...podmioty];
-    setPodmioty(lista);
-    localStorage.setItem("sad_krs", JSON.stringify(lista));
+    const nowaLista = [nowyWniosek, ...wnioski];
+    setWnioski(nowaLista);
+    localStorage.setItem("sad_krs_wnioski", JSON.stringify(nowaLista));
+    setOstatniWniosek(nowyWniosek);
+  };
 
-    setZlozonyWniosekSygnatura(sygnaturaSprawy);
+  const handleSzukajStatusu = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = szukanaSygnatura.trim().toLowerCase();
+    const znaleziony = wnioski.find((w) => w.sygnatura.toLowerCase().includes(q));
+    if (znaleziony) {
+      setWynikStatusu(znaleziony);
+      setBrakStatusu(false);
+    } else {
+      setWynikStatusu(null);
+      setBrakStatusu(true);
+    }
   };
 
   const resetFormularza = () => {
@@ -142,7 +181,7 @@ function KrsStrona() {
     setWZarzad("");
     setWWnioskodawca("");
     setWKontakt("");
-    setZlozonyWniosekSygnatura(null);
+    setOstatniWniosek(null);
     setWidok("wybor");
   };
 
@@ -150,21 +189,19 @@ function KrsStrona() {
     <PageShell
       crumbs={[
         "Krajowy Rejestr Sądowy",
-        widok === "szukaj" ? "Wyszukiwarka" : widok === "wniosek" ? "Wniosek o wpis" : "Wybór usługi",
+        widok === "szukaj" ? "Wyszukiwarka" : widok === "wniosek" ? "Wniosek KRS-W3" : widok === "status" ? "Stan sprawy" : "Wybór usługi",
       ]}
       title="Krajowy Rejestr Sądowy – Portal Elektroniczny"
     >
-      {/* 1. EKRAN GŁÓWNY: DWA KAFELKI WYBORU */}
+      {/* 1. EKRAN GŁÓWNY: KAFELKI WYBORU */}
       {widok === "wybor" && (
         <div className="space-y-6">
           <div className="border-l-4 border-primary bg-surface p-4 text-xs text-muted-foreground">
             Wydział VIII Gospodarczy Krajowego Rejestru Sądowego Sądu Rejonowego Poznań – Stare Miasto w Poznaniu
-            prowadzi rejestr przedsiębiorców, stowarzyszeń, innych organizacji społecznych i zawodowych oraz fundacji.
-            Wybierz poniżej usługę, z której chcesz skorzystać:
+            przyjmuje i rozpoznaje elektroniczne wnioski rejestracyjne oraz prowadzi rejestr przedsiębiorców i stowarzyszeń.
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            {/* Kafelek 1: Wyszukiwarka */}
             <div
               onClick={() => {
                 setWybranyPodmiot(null);
@@ -181,7 +218,7 @@ function KrsStrona() {
                     Wyszukiwarka podmiotów w KRS
                   </h3>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Przeglądaj rejestr spółek, stowarzyszeń i fundacji. Pobierz lub wydrukuj aktualny odpis urzędowy.
+                    Przeglądaj oficjalny rejestr spółek i stowarzyszeń. Pobierz lub wydrukuj aktualny odpis urzędowy.
                   </p>
                 </div>
               </div>
@@ -191,10 +228,9 @@ function KrsStrona() {
               </div>
             </div>
 
-            {/* Kafelek 2: Wniosek o wpis */}
             <div
               onClick={() => {
-                setZlozonyWniosekSygnatura(null);
+                setOstatniWniosek(null);
                 setWidok("wniosek");
               }}
               className="group cursor-pointer border-2 border-border bg-surface p-6 transition-all hover:border-primary hover:shadow-md"
@@ -205,23 +241,117 @@ function KrsStrona() {
                 </div>
                 <div>
                   <h3 className="font-serif text-lg font-bold text-primary group-hover:underline">
-                    Wniosek o wpis do KRS
+                    Wniosek o wpis do KRS (KRS-W3)
                   </h3>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Elektroniczny formularz rejestracji nowego podmiotu gospodarczego lub organizacji (formularz KRS-W3).
+                    Złóż oficjalny wniosek o rejestrację nowej spółki lub stowarzyszenia do VIII Wydziału Gospodarczego.
                   </p>
                 </div>
               </div>
               <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-xs font-bold text-primary">
-                <span>Wypełnij wniosek online</span>
+                <span>Wypełnij wniosek rejestracyjny</span>
                 <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </div>
             </div>
           </div>
+
+          <div className="border border-border bg-surface p-4 text-center">
+            <button
+              onClick={() => {
+                setWynikStatusu(null);
+                setBrakStatusu(false);
+                setWidok("status");
+              }}
+              className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline"
+            >
+              <Clock className="h-4 w-4" /> Masz już sygnaturę sprawy? Sprawdź stan rozpoznania wniosku przez Sąd →
+            </button>
+          </div>
         </div>
       )}
 
-      {/* 2. EKRAN WYSZUKIWARKI I ODPISU */}
+      {/* 2. SPRAWDZARKA STANU SPRAWY */}
+      {widok === "status" && (
+        <div className="space-y-6">
+          <button
+            onClick={() => setWidok("wybor")}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" /> Powrót do menu KRS
+          </button>
+
+          <form onSubmit={handleSzukajStatusu} className="border border-border bg-surface p-6 font-serif">
+            <h3 className="text-base font-bold text-primary">Weryfikacja stanu sprawy rejestrowej</h3>
+            <p className="mt-1 font-sans text-xs text-muted-foreground">
+              Wpisz sygnaturę akt nadaną przy złożeniu wniosku (np. <code>VIII Ns-Rej.KRS 120/26</code>):
+            </p>
+            <div className="mt-3 flex gap-2 font-sans">
+              <input
+                type="text"
+                required
+                placeholder="Wpisz sygnaturę akt..."
+                value={szukanaSygnatura}
+                onChange={(e) => setSzukanaSygnatura(e.target.value)}
+                className="w-full border border-border bg-background px-3 py-2 text-xs font-mono"
+              />
+              <button
+                type="submit"
+                className="bg-primary px-6 py-2 text-xs font-bold uppercase text-primary-foreground hover:bg-primary/90"
+              >
+                Sprawdź
+              </button>
+            </div>
+          </form>
+
+          {wynikStatusu && (
+            <div className="border border-border bg-surface p-6 font-serif">
+              <div className="border-b border-border pb-3">
+                <span className="font-sans text-xs uppercase tracking-wider text-muted-foreground">Stan sprawy rejestrowej:</span>
+                <h4 className="text-lg font-bold text-primary">{wynikStatusu.nazwa}</h4>
+                <div className="font-sans font-mono text-xs text-muted-foreground">Sygn. akt: {wynikStatusu.sygnatura}</div>
+              </div>
+
+              <div className="mt-4 space-y-3 font-sans text-xs">
+                <div>
+                  <span className="font-bold">Data wpływu:</span> {wynikStatusu.dataWplywu}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold">Status procesowy:</span>
+                  {wynikStatusu.status === "OCZEKUJE NA ROZPOZNANIE" && (
+                    <span className="inline-flex items-center gap-1 bg-amber-100 px-2 py-0.5 font-bold text-amber-900">
+                      <Clock className="h-3 w-3" /> W TOKU (Oczekuje na zarządzenie referendarza sądowego)
+                    </span>
+                  )}
+                  {wynikStatusu.status === "WPISANY DO KRS" && (
+                    <span className="inline-flex items-center gap-1 bg-green-100 px-2 py-0.5 font-bold text-green-900">
+                      <CheckCircle2 className="h-3 w-3" /> POSTANOWIENIE O WPISIE (Numer KRS: {wynikStatusu.krsNadany})
+                    </span>
+                  )}
+                  {wynikStatusu.status === "ZWROT WNIOSKU" && (
+                    <span className="inline-flex items-center gap-1 bg-red-100 px-2 py-0.5 font-bold text-red-900">
+                      <XCircle className="h-3 w-3" /> ZARZĄDZENIE O ZWROCIE WNIOSKU (Braki formalne)
+                    </span>
+                  )}
+                </div>
+
+                {wynikStatusu.uzasadnienieDecyzji && (
+                  <div className="border-l-2 border-primary bg-muted/40 p-3 text-xs italic">
+                    <b>Uzasadnienie sądu:</b> {wynikStatusu.uzasadnienieDecyzji}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {brakStatusu && (
+            <div className="border border-red-300 bg-red-50 p-4 text-xs text-red-900">
+              Nie znaleziono w rejestrze sprawy o podanej sygnaturze. Upewnij się, czy numer został wpisany poprawnie.
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 3. WYSZUKIWARKA I ODPISY */}
       {widok === "szukaj" && (
         <div className="space-y-6">
           <button
@@ -235,7 +365,6 @@ function KrsStrona() {
           </button>
 
           {wybranyPodmiot ? (
-            /* ODPIS URZĘDOWY */
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <button
@@ -255,23 +384,19 @@ function KrsStrona() {
               <div className="border border-border bg-surface p-6 font-serif shadow-sm sm:p-10">
                 <div className="border-b-2 border-primary/30 pb-4 text-center">
                   <div className="text-xs uppercase tracking-widest text-muted-foreground">Rzeczpospolita Polska</div>
-                  <h2 className="text-lg font-bold uppercase tracking-wider text-primary">
-                    Krajowy Rejestr Sądowy
-                  </h2>
+                  <h2 className="text-lg font-bold uppercase tracking-wider text-primary">Krajowy Rejestr Sądowy</h2>
                   <div className="text-xs italic text-muted-foreground">
                     Sąd Rejonowy Poznań – Stare Miasto w Poznaniu, VIII Wydział Gospodarczy KRS
                   </div>
-                  <div className="mt-2 inline-block rounded border border-border bg-muted/40 px-3 py-0.5 text-xs font-sans font-semibold">
+                  <div className="mt-2 inline-block rounded border border-border bg-muted/40 px-3 py-0.5 font-sans text-xs font-semibold">
                     STAN NA DZIEŃ: {new Date().toLocaleDateString("pl-PL")} | ODPIS AKTUALNY
                   </div>
                 </div>
 
-                <div className="mt-6 space-y-6 text-sm">
+                <div className="mt-6 space-y-6 text-sm font-sans text-xs">
                   <div className="border border-border p-4">
-                    <div className="font-sans text-xs font-bold uppercase tracking-wider text-primary">
-                      Dział 1 – Oznaczenie i Forma Prawna
-                    </div>
-                    <div className="mt-3 grid grid-cols-1 gap-2 font-sans text-xs sm:grid-cols-2">
+                    <div className="font-bold uppercase tracking-wider text-primary">Dział 1 – Oznaczenie i Forma Prawna</div>
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <div><span className="font-semibold">Numer KRS:</span> <span className="font-mono font-bold text-primary">{wybranyPodmiot.krs}</span></div>
                       <div><span className="font-semibold">Status:</span> <span className="font-bold text-green-700">{wybranyPodmiot.status}</span></div>
                       <div><span className="font-semibold">NIP:</span> {wybranyPodmiot.nip}</div>
@@ -284,10 +409,8 @@ function KrsStrona() {
                   </div>
 
                   <div className="border border-border p-4">
-                    <div className="font-sans text-xs font-bold uppercase tracking-wider text-primary">
-                      Dział 2 – Kapitał i Reprezentacja
-                    </div>
-                    <div className="mt-3 space-y-2 font-sans text-xs">
+                    <div className="font-bold uppercase tracking-wider text-primary">Dział 2 – Kapitał i Reprezentacja</div>
+                    <div className="mt-3 space-y-2">
                       <div><span className="font-semibold">Wysokość kapitału zakładowego:</span> {wybranyPodmiot.kapital}</div>
                       <div><span className="font-semibold">Organ uprawniony do reprezentacji:</span> {wybranyPodmiot.zarzad}</div>
                     </div>
@@ -300,7 +423,6 @@ function KrsStrona() {
               </div>
             </div>
           ) : (
-            /* WYSZUKIWARKA */
             <div className="space-y-6">
               <div className="border border-border bg-surface p-4">
                 <label className="block text-xs font-bold uppercase text-primary">
@@ -359,7 +481,7 @@ function KrsStrona() {
         </div>
       )}
 
-      {/* 3. EKRAN WNIOSKU O WPIS DO KRS (FORMULARZ KRS-W3) */}
+      {/* 4. FORMULARZ WNIOSKU KRS-W3 I UPO */}
       {widok === "wniosek" && (
         <div className="space-y-6">
           <button
@@ -369,82 +491,89 @@ function KrsStrona() {
             <ArrowLeft className="h-4 w-4" /> Powrót do menu głównego KRS
           </button>
 
-          {zlozonyWniosekSygnatura ? (
-            /* POTWIERDZENIE ZŁOŻENIA WNIOSKU */
-            <div className="border border-green-600 bg-surface p-6 font-serif sm:p-10">
-              <div className="flex items-center gap-3 border-b border-border pb-4 text-green-700">
-                <CheckCircle2 className="h-8 w-8 shrink-0" />
-                <div>
-                  <h2 className="text-lg font-bold">Wniosek został pomyślnie przyjęty przez Sąd!</h2>
-                  <p className="font-sans text-xs text-muted-foreground">
-                    Urzędowe Poświadczenie Odbioru (UPO) – VIII Wydział Gospodarczy KRS
-                  </p>
+          {ostatniWniosek ? (
+            /* REALISTYCZNE URZĘDOWE POŚWIADCZENIE ODBIORU (UPO) */
+            <div className="border-2 border-primary bg-surface p-6 font-serif sm:p-10 shadow-sm">
+              <div className="border-b-2 border-primary pb-4 text-center">
+                <div className="text-xs uppercase tracking-widest text-muted-foreground">Sąd Rejonowy Poznań – Stare Miasto w Poznaniu</div>
+                <h2 className="text-lg font-bold uppercase text-primary">
+                  Urzędowe Poświadczenie Odbioru (UPO)
+                </h2>
+                <div className="text-xs italic text-muted-foreground">
+                  Elektroniczny Dziennik Podawczy – VIII Wydział Gospodarczy KRS
                 </div>
               </div>
 
               <div className="mt-6 space-y-4 font-sans text-xs">
-                <div className="rounded border border-border bg-muted/40 p-4">
-                  <div className="text-[11px] font-bold uppercase text-muted-foreground">Sygnatura akt sprawy:</div>
-                  <div className="font-mono text-base font-bold text-primary">{zlozonyWniosekSygnatura}</div>
-                  <div className="mt-1 text-muted-foreground">
-                    Data i godzina wpływu: {new Date().toLocaleString("pl-PL")}
+                <div className="border border-border bg-muted/30 p-4">
+                  <div className="text-muted-foreground">Oznaczenie sprawy rejestrowej:</div>
+                  <div className="font-mono text-base font-bold text-primary">
+                    Sygnatura akt: {ostatniWniosek.sygnatura}
+                  </div>
+                  <div className="mt-1 font-semibold text-foreground">
+                    Wnioskowana firma: {ostatniWniosek.nazwa}
+                  </div>
+                  <div className="text-muted-foreground">Data wpływu do sądu: {ostatniWniosek.dataWplywu}</div>
+                  <div className="mt-2 inline-block rounded bg-amber-100 px-2 py-0.5 font-bold text-amber-900">
+                    STATUS: OCZEKUJE NA ROZPOZNANIE PRZEZ REFERENDARZA SĄDOWEGO
                   </div>
                 </div>
 
-                <p className="text-muted-foreground">
-                  Podmiot został wprowadzony do rejestru przedsiębiorców ze statusem <b>AKTYWNY</b>. Możesz już wyszukać podmiot
-                  i pobrać jego urzędowy odpis w wyszukiwarce KRS.
-                </p>
+                <div className="border border-border p-4 space-y-2">
+                  <div><span className="font-bold">Wnioskodawca:</span> {ostatniWniosek.wnioskodawca} ({ostatniWniosek.kontakt})</div>
+                  <div><span className="font-bold">Wymagalna opłata sądowa:</span> {ostatniWniosek.oplataSadowa}</div>
+                  <div><span className="font-bold">Pouczenie procesowe:</span> Zgodnie z przepisami ustawy o KRS, wniosek podlega merytorycznemu badaniu przez orzecznika sądu. Rozstrzygnięcie w przedmiocie wpisu do rejestru lub zarządzenie o brakach formalnych zostanie wydane w terminie ustawowym.</div>
+                </div>
 
-                <div className="flex gap-3 pt-2">
+                <div className="flex flex-wrap gap-3 pt-4">
+                  <button
+                    onClick={() => window.print()}
+                    className="border border-border bg-surface px-4 py-2 font-bold hover:bg-muted"
+                  >
+                    Drukuj potwierdzenie UPO
+                  </button>
                   <button
                     onClick={() => {
-                      setWybranyPodmiot(null);
-                      setWidok("szukaj");
+                      setWynikStatusu(ostatniWniosek);
+                      setWidok("status");
                     }}
-                    className="bg-primary px-4 py-2 font-sans text-xs font-bold text-primary-foreground hover:bg-primary/90"
+                    className="bg-primary px-4 py-2 font-bold text-primary-foreground hover:bg-primary/90"
                   >
-                    Przejdź do wyszukiwarki KRS
+                    Śledź stan sprawy
                   </button>
                   <button
                     onClick={() => resetFormularza()}
-                    className="border border-border bg-surface px-4 py-2 font-sans text-xs font-semibold hover:bg-muted"
+                    className="border border-border bg-surface px-4 py-2 font-semibold hover:bg-muted"
                   >
-                    Złóż kolejny wniosek
+                    Zakończ
                   </button>
                 </div>
               </div>
             </div>
           ) : (
-            /* FORMULARZ ELEKTRONICZNY */
             <form onSubmit={handleZlozWniosek} className="border border-border bg-surface p-6 font-serif shadow-sm sm:p-8">
               <div className="border-b border-border pb-4">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Formularz Urzędowy KRS-W3
-                </div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Formularz Urzędowy KRS-W3</div>
                 <h2 className="text-lg font-bold text-primary">
                   Wniosek o rejestrację podmiotu w Krajowym Rejestrze Sądowym
                 </h2>
                 <p className="mt-1 font-sans text-xs text-muted-foreground">
-                  Sąd Rejonowy Poznań – Stare Miasto w Poznaniu, VIII Wydział Gospodarczy KRS
+                  Do: Sądu Rejonowego Poznań – Stare Miasto w Poznaniu, VIII Wydział Gospodarczy KRS
                 </p>
               </div>
 
               <div className="mt-6 space-y-6 font-sans text-xs">
-                {/* Część A: Podmiot */}
                 <div>
                   <h3 className="border-b border-border pb-1 font-serif text-sm font-bold text-primary">
-                    Część A: Oznaczenie wnioskowanego podmiotu
+                    Część A: Oznaczenie podmiotu
                   </h3>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">
-                        Pełna firma / nazwa podmiotu:
-                      </label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Firma / Nazwa:</label>
                       <input
                         type="text"
                         required
-                        placeholder="np. WIELKOPOLSKIE CENTRUM BIZNESU SP. Z O.O."
+                        placeholder="np. WIELKOPOLSKIE CENTRUM LOGISTYCZNE SP. Z O.O."
                         value={wNazwa}
                         onChange={(e) => setWNazwa(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5 text-xs font-bold"
@@ -479,13 +608,11 @@ function KrsStrona() {
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">
-                        Siedziba i dokładny adres (miejscowość, ulica, numer):
-                      </label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Siedziba i adres w Poznaniu:</label>
                       <input
                         type="text"
                         required
-                        placeholder="np. ul. Półwiejska 20/5, 61-851 Poznań"
+                        placeholder="np. ul. Półwiejska 14/2, 61-851 Poznań"
                         value={wAdres}
                         onChange={(e) => setWAdres(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5 text-xs"
@@ -493,13 +620,11 @@ function KrsStrona() {
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">
-                        Skład organu reprezentacji (Zarząd – Imię i nazwisko, pełniona funkcja):
-                      </label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Skład Zarządu / Reprezentacja:</label>
                       <input
                         type="text"
                         required
-                        placeholder="np. Jan Kowalski – Prezes Zarządu, Anna Nowak – Członek Zarządu"
+                        placeholder="np. Jan Kowalski – Prezes Zarządu, Anna Nowak – Wiceprezes"
                         value={wZarzad}
                         onChange={(e) => setWZarzad(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5 text-xs"
@@ -508,16 +633,13 @@ function KrsStrona() {
                   </div>
                 </div>
 
-                {/* Część B: Wnioskodawca */}
                 <div>
                   <h3 className="border-b border-border pb-1 font-serif text-sm font-bold text-primary">
-                    Część B: Dane wnioskodawcy / pełnomocnika
+                    Część B: Dane wnioskodawcy
                   </h3>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">
-                        Imię i nazwisko składającego wniosek:
-                      </label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Imię i nazwisko:</label>
                       <input
                         type="text"
                         required
@@ -527,15 +649,12 @@ function KrsStrona() {
                         className="w-full border border-border bg-background px-3 py-1.5 text-xs"
                       />
                     </div>
-
                     <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">
-                        Adres e-mail lub telefon kontaktowy:
-                      </label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Kontakt (telefon lub e-mail):</label>
                       <input
                         type="text"
                         required
-                        placeholder="np. kontakt@firma.pl lub tel."
+                        placeholder="np. kontakt@spolka.pl"
                         value={wKontakt}
                         onChange={(e) => setWKontakt(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5 text-xs"
@@ -544,16 +663,11 @@ function KrsStrona() {
                   </div>
                 </div>
 
-                <div className="rounded border border-primary/20 bg-primary/5 p-3 text-[11px] text-muted-foreground">
-                  Złożenie wniosku drogą elektroniczną podlega rejestracji w systemie Sądu Rejonowego Poznań – Stare Miasto w Poznaniu.
-                  Wpis do rejestru następuje bezzwłocznie po weryfikacji wymogów formalnych.
-                </div>
-
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
                   <button
                     type="button"
                     onClick={() => resetFormularza()}
-                    className="border border-border bg-surface px-4 py-2 font-bold text-foreground hover:bg-muted"
+                    className="border border-border bg-surface px-4 py-2 font-bold hover:bg-muted"
                   >
                     Anuluj
                   </button>
@@ -561,7 +675,7 @@ function KrsStrona() {
                     type="submit"
                     className="inline-flex items-center gap-2 bg-primary px-6 py-2 font-bold uppercase text-primary-foreground hover:bg-primary/90"
                   >
-                    <Send className="h-4 w-4" /> Złóż wniosek o wpis do KRS
+                    <Send className="h-4 w-4" /> Złóż wniosek do Sądu Gospodarczego
                   </button>
                 </div>
               </div>
