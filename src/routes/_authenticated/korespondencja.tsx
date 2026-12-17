@@ -11,9 +11,9 @@ import { NAZWY_STATUSU, SAD } from "@/data/sad";
 export const Route = createFileRoute("/_authenticated/korespondencja")({
   head: () => ({
     meta: [
-      { title: "Korespondencja z obywatelami – Sąd Rejonowy w Pińczowie" },
+      { title: "Korespondencja z obywatelami – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       { name: "description", content: "Zapytania obywateli wysłane przez formularz kontaktowy i odpowiedzi pracowników sądu." },
-      { property: "og:title", content: "Korespondencja z obywatelami – Sąd Rejonowy w Pińczowie" },
+      { property: "og:title", content: "Korespondencja z obywatelami – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       { property: "og:description", content: "Skrzynka zapytań obywateli dla pracowników sądu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

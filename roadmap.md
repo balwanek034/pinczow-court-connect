@@ -1,6 +1,6 @@
 # Roadmap
 
-- [x] Strona Sądu Rejonowego w Pińczowie (główna, aktualności, wydziały, wokanda, kontakt)
+- [x] Strona Sądu Rejonowego Poznań – Stare Miasto w Poznaniu (główna, aktualności, wydziały, wokanda, kontakt)
 - [x] Wygląd w stylu przesłanego zrzutu ekranu
 - [x] Logowanie tylko dla pracowników, role admin/pracownik, panel administratora, menu użytkownika z wylogowaniem
 - [x] Napisy „Panel interesanta” → „Logowanie pracowników”
@@ -8,4 +8,7 @@
 - [x] Formularz kontaktowy, skrzynka „Korespondencja” dla pracowników, odczyt odpowiedzi przez obywatela
 - [x] Przycisk „Korespondencja” z licznikiem nowych wiadomości w menu użytkownika i panelu
 - [x] Kafelki strony głównej i stopka prowadzą do nowych podstron
+- [x] Dane Sądu Rejonowego Poznań – Stare Miasto
+- [ ] Własny KRS: publiczna wyszukiwarka i szczegóły wpisów, zarządzanie przez pracowników
+- [ ] Podmiana zdjęcia budynku, na którym nadal widnieje nazwa Pińczowa
 - [ ] Prawdziwe nazwiska kierownictwa (czeka na dane od użytkownika)

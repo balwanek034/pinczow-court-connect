@@ -6,10 +6,10 @@ import { PageShell } from "@/components/court/PageShell";
 export const Route = createFileRoute("/orzecznictwo")({
   head: () => ({
     meta: [
-      { title: "Portal Orzeczeń – Sąd Rejonowy w Pińczowie" },
-      { name: "description", content: "Baza orzeczeń i rozstrzygnięć Sądu Rejonowego w Pińczowie." },
-      { property: "og:title", content: "Portal Orzeczeń – Sąd Rejonowy w Pińczowie" },
-      { property: "og:description", content: "Orzecznictwo Sądu Rejonowego w Pińczowie." },
+      { title: "Portal Orzeczeń – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { name: "description", content: "Baza orzeczeń i rozstrzygnięć Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
+      { property: "og:title", content: "Portal Orzeczeń – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { property: "og:description", content: "Orzecznictwo Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -38,9 +38,10 @@ const AUTENTYCZNE_ORZECZENIA: OrzeczenieWpis[] = [];
 const WYDZIALY = [
   "Wszystkie",
   "I Wydział Cywilny",
-  "II Wydział Karny",
-  "III Wydział Rodzinny i Nieletnich",
-  "IV Wydział Ksiąg Wieczystych",
+  "II Wydział Cywilny",
+  "III Wydział Karny",
+  "IV Wydział Rodzinny i Nieletnich",
+  "V Wydział Ksiąg Wieczystych",
 ];
 
 function Orzecznictwo() {
@@ -99,9 +100,9 @@ uzasadnienie: item.uzasadnienie || "",
   }, [orzeczenia, szukaj, wybranyWydzial, wybranyRodzaj]);
 
   return (
-    <PageShell crumbs={["Baza orzecznictwa"]} title="Portal Orzeczeń Sądu Rejonowego w Pińczowie">
+    <PageShell crumbs={["Baza orzecznictwa"]} title="Portal Orzeczeń Sądu Rejonowego Poznań – Stare Miasto w Poznaniu">
       <p className="mb-6 text-sm text-muted-foreground">
-        Oficjalny zbiór orzeczeń i uzasadnień Sądu Rejonowego w Pińczowie. Kliknij w wybraną pozycję, aby zapoznać się z pełną treścią dokumentu.
+        Oficjalny zbiór orzeczeń i uzasadnień Sądu Rejonowego Poznań – Stare Miasto w Poznaniu. Kliknij w wybraną pozycję, aby zapoznać się z pełną treścią dokumentu.
       </p>
 
       {/* Wyszukiwarka */}
@@ -244,11 +245,11 @@ uzasadnienie: item.uzasadnienie || "",
                       <div className="space-y-1.5 text-[13.5px] italic leading-relaxed text-neutral-800">
                         <p>Dnia {o.data_orzeczenia}</p>
                         <p>
-                          <strong>Sąd Rejonowy w Pińczowie {o.wydzial}</strong> w następującym składzie:
+                          <strong>Sąd Rejonowy Poznań – Stare Miasto w Poznaniu {o.wydzial}</strong> w następującym składzie:
                         </p>
                         <p>Przewodniczący: {o.sedzia}</p>
                         {o.protokolant && <p>Protokolant: {o.protokolant}</p>}
-                        <p>po rozpoznaniu w dniu {o.data_orzeczenia} w Pińczowie</p>
+                        <p>po rozpoznaniu w dniu {o.data_orzeczenia} w Poznaniu</p>
                         <p>{o.tryb}</p>
                         <p>{o.strony}</p>
                         <p>{o.przedmiot}</p>

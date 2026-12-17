@@ -16,12 +16,12 @@ import {
 export const Route = createFileRoute("/sprawdz-zapytanie")({
   head: () => ({
     meta: [
-      { title: "Sprawdź odpowiedź sądu – Sąd Rejonowy w Pińczowie" },
+      { title: "Sprawdź odpowiedź sądu – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       {
         name: "description",
-        content: "Odczytaj odpowiedź Sądu Rejonowego w Pińczowie na zapytanie wysłane przez formularz kontaktowy.",
+        content: "Odczytaj odpowiedź Sądu Rejonowego Poznań – Stare Miasto w Poznaniu na zapytanie wysłane przez formularz kontaktowy.",
       },
-      { property: "og:title", content: "Sprawdź odpowiedź sądu – Sąd Rejonowy w Pińczowie" },
+      { property: "og:title", content: "Sprawdź odpowiedź sądu – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       { property: "og:description", content: "Odpowiedzi na zapytania obywateli – numer zapytania i kod dostępu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -10,10 +10,10 @@ export const Route = createFileRoute("/aktualnosci")({
   }),
   head: () => ({
     meta: [
-      { title: "Aktualności – Sąd Rejonowy w Pińczowie" },
-      { name: "description", content: "Komunikaty, ogłoszenia i zarządzenia Sądu Rejonowego w Pińczowie." },
-      { property: "og:title", content: "Aktualności – Sąd Rejonowy w Pińczowie" },
-      { property: "og:description", content: "Komunikaty, ogłoszenia i zarządzenia Sądu Rejonowego w Pińczowie." },
+      { title: "Aktualności – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { name: "description", content: "Komunikaty, ogłoszenia i zarządzenia Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
+      { property: "og:title", content: "Aktualności – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { property: "og:description", content: "Komunikaty, ogłoszenia i zarządzenia Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -78,7 +78,7 @@ function Aktualnosci() {
               <tbody>
                 <tr className="border-b border-border">
                   <td className="bg-muted px-2 py-1">Podmiot odpowiedzialny:</td>
-                  <td className="px-2 py-1">Sąd Rejonowy w Pińczowie</td>
+                  <td className="px-2 py-1">Sąd Rejonowy Poznań – Stare Miasto w Poznaniu</td>
                 </tr>
                 <tr className="border-b border-border">
                   <td className="bg-muted px-2 py-1">Opublikował:</td>

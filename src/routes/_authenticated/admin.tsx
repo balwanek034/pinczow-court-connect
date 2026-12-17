@@ -12,9 +12,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Panel administratora – Sąd Rejonowy w Pińczowie" },
+      { title: "Panel administratora – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       { name: "description", content: "Zarządzanie kontami, uprawnieniami oraz składem sędziowskim." },
-      { property: "og:title", content: "Panel administratora – Sąd Rejonowy w Pińczowie" },
+      { property: "og:title", content: "Panel administratora – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       { property: "og:description", content: "Zarządzanie kontami i sędziami sądu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

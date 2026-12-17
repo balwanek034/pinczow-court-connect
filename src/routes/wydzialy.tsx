@@ -6,13 +6,13 @@ import { OBSZAR, WYDZIALY } from "@/data/sad";
 export const Route = createFileRoute("/wydzialy")({
   head: () => ({
     meta: [
-      { title: "Wydziały sądu – Sąd Rejonowy w Pińczowie" },
+      { title: "Wydziały sądu – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       {
         name: "description",
         content: "Wydział Cywilny, Karny, Rodzinny i Nieletnich oraz Ksiąg Wieczystych – sekretariaty i kontakt.",
       },
-      { property: "og:title", content: "Wydziały – Sąd Rejonowy w Pińczowie" },
-      { property: "og:description", content: "Sekretariaty, telefony i właściwość wydziałów Sądu Rejonowego w Pińczowie." },
+      { property: "og:title", content: "Wydziały – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { property: "og:description", content: "Sekretariaty, telefony i właściwość wydziałów Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -47,7 +47,7 @@ function Wydzialy() {
                   <span>
                     Sekretariat: {w.sekretariat}
                     <br />
-                    <span className="text-muted-foreground">{w.adres}, 28-400 Pińczów</span>
+                    <span className="text-muted-foreground">{w.adres}, 61-729 Poznań</span>
                   </span>
                 </li>
                 <li className="flex items-center gap-2">

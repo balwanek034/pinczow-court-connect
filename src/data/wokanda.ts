@@ -21,15 +21,15 @@ const SZABLONY: Record<string, { sale: string[]; rep: Record<string, string[]> }
       P: ["o przywrócenie do pracy", "o wynagrodzenie za pracę"],
     },
   },
-  "II Wydział Karny": {
-    sale: ["Sala nr 2, parter (ul. 1 Maja 10)", "Sala nr 5, I piętro (ul. 1 Maja 10)"],
+  "III Wydział Karny": {
+    sale: ["Sala nr 2, parter (ul. Młyńska 1a)", "Sala nr 5, I piętro (ul. Młyńska 1a)"],
     rep: {
       K: ["art. 178a § 1 kk", "art. 279 § 1 kk", "art. 207 § 1 kk", "art. 157 § 2 kk", "art. 244 kk", "art. 62 ust. 1 ustawy o przeciwdziałaniu narkomanii"],
       W: ["art. 86 § 1 kw", "art. 119 § 1 kw", "art. 92a kw", "art. 124 § 1 kw"],
       Kp: ["zażalenie na postanowienie o umorzeniu dochodzenia", "zażalenie na postanowienie o odmowie wszczęcia"],
     },
   },
-  "III Wydział Rodzinny i Nieletnich": {
+  "IV Wydział Rodzinny i Nieletnich": {
     sale: ["Sala nr 34, II piętro", "Sala nr 36, II piętro"],
     rep: {
       RC: ["o alimenty", "o podwyższenie alimentów", "o obniżenie alimentów", "o ustalenie ojcostwa"],

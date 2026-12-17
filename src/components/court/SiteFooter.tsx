@@ -2,12 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { SAD } from "@/data/sad";
 
 const INSTYTUCJE = [
-  { label: "Sąd Okręgowy w Kielcach", href: "" },
-  { label: "Sąd Apelacyjny w Krakowie", href: "" },
-  { label: "Ministerstwo Sprawiedliwości", href: "" },
-  { label: "Portal Orzeczeń Sądów Powszechnych", href: "" },
-  { label: "Elektroniczne Księgi Wieczyste", href: "" },
-  { label: "Krajowy Rejestr Karny", href: "" },
+  { label: "Sąd Okręgowy w Poznaniu", href: "https://poznan.so.gov.pl/" },
+  { label: "Sąd Apelacyjny w Poznaniu", href: "https://poznan.sa.gov.pl/" },
+  { label: "Ministerstwo Sprawiedliwości", href: "https://www.gov.pl/web/sprawiedliwosc" },
+  { label: "Portal Orzeczeń Sądów Powszechnych", href: "https://orzeczenia.ms.gov.pl/" },
+  { label: "Krajowy Rejestr Sądowy", href: "https://wyszukiwarka-krs.ms.gov.pl/" },
+  { label: "Krajowy Rejestr Karny", href: "https://krk.ms.gov.pl/" },
 ];
 
 export function SiteFooter() {
@@ -19,7 +19,7 @@ export function SiteFooter() {
           <p className="font-bold">{SAD.nazwa}</p>
           <p>{SAD.adres}</p>
           <p className="mb-2">{SAD.kod}</p>
-          <p className="opacity-80">Siedziba II Wydziału Karnego: {SAD.adresKarny}</p>
+          <p className="opacity-80">II Wydział Cywilny: {SAD.adresCywilnyII}</p>
           <p className="mt-2">Tel. centrala: {SAD.centrala}</p>
           <p>Faks: {SAD.faksAdm}</p>
           <p className="mt-2 opacity-80">
@@ -43,7 +43,9 @@ export function SiteFooter() {
           <ul className="space-y-1.5">
             {INSTYTUCJE.map((i) => (
               <li key={i.label}>
-                <span className="opacity-90">{i.label}</span>
+                <a href={i.href} target="_blank" rel="noreferrer" className="opacity-90 hover:underline">
+                  {i.label}
+                </a>
               </li>
             ))}
           </ul>
@@ -52,7 +54,7 @@ export function SiteFooter() {
       <div className="border-t border-primary-foreground/15">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-xs opacity-75 md:flex-row md:items-center md:justify-between">
           <span>
-            Strona fikcyjna stworzona na potrzeby projektu Pińczów Roleplay. Wszelkie dane są demonstracyjne.
+            Strona fikcyjna stworzona na potrzeby projektu Poznań Roleplay. Wszelkie dane są demonstracyjne.
           </span>
         </div>
       </div>

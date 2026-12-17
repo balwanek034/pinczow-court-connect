@@ -5,10 +5,10 @@ import { GODZINY, SAD, WYDZIALY } from "@/data/sad";
 export const Route = createFileRoute("/godziny-urzedowania")({
   head: () => ({
     meta: [
-      { title: "Godziny urzędowania i telefony – Sąd Rejonowy w Pińczowie" },
-      { name: "description", content: "Adres, telefony, godziny urzędowania i informacja telefoniczna Sądu Rejonowego w Pińczowie." },
-      { property: "og:title", content: "Godziny urzędowania – Sąd Rejonowy w Pińczowie" },
-      { property: "og:description", content: "Adres, telefony i godziny urzędowania Sądu Rejonowego w Pińczowie." },
+      { title: "Godziny urzędowania i telefony – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { name: "description", content: "Adres, telefony, godziny urzędowania i informacja telefoniczna Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
+      { property: "og:title", content: "Godziny urzędowania – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { property: "og:description", content: "Adres, telefony i godziny urzędowania Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -32,7 +32,7 @@ function GodzinyUrzedowania() {
           <h2 className="mb-2 font-bold text-primary">{SAD.nazwa}</h2>
           <p>{SAD.adres}</p>
           <p>{SAD.kod}</p>
-          <p className="mt-2 text-muted-foreground">Siedziba II Wydziału Karnego: {SAD.adresKarny}</p>
+          <p className="mt-2 text-muted-foreground">II Wydział Cywilny: {SAD.adresCywilnyII}, 61-693 Poznań</p>
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             <dt className="text-muted-foreground">Tel. centrala:</dt>
             <dd className="font-bold">{SAD.centrala}</dd>
@@ -52,10 +52,10 @@ function GodzinyUrzedowania() {
         </div>
         <div className="min-h-[240px] border border-border">
           <iframe
-            title="Mapa – Sąd Rejonowy w Pińczowie"
+            title="Mapa – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu"
             className="h-full min-h-[240px] w-full"
             loading="lazy"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=20.508%2C50.513%2C20.540%2C50.528&layer=mapnik&marker=50.5205%2C20.5245"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=16.915%2C52.402%2C16.940%2C52.416&layer=mapnik&marker=52.4092%2C16.9274"
           />
         </div>
       </div>
@@ -99,8 +99,7 @@ function GodzinyUrzedowania() {
       </table>
 
       <div className="mt-6 border-l-4 border-primary bg-muted p-4 text-sm leading-relaxed">
-        Informacji telefonicznych udziela Telefoniczne Biuro Obsługi Interesantów z siedzibą w Krakowie:{" "}
-        Biuro nie udziela porad prawnych.
+        Informacji telefonicznych udziela Biuro Obsługi Interesantów Sądu pod numerem {SAD.centrala}. Biuro nie udziela porad prawnych.
       </div>
     </PageShell>
   );

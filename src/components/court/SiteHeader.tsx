@@ -34,7 +34,7 @@ export function SiteHeader() {
   return (
     <header className="border-b border-border bg-surface">
       <div className="bg-[#8b2635] px-4 py-1.5 text-center text-xs font-bold uppercase tracking-wider text-white shadow-sm">
-  Strona fikcyjna stworzona na potrzeby projektu Pińczów Roleplay
+  Strona fikcyjna stworzona na potrzeby projektu Poznań Roleplay
 </div>
       <a
         href="#tresc"
@@ -47,7 +47,8 @@ export function SiteHeader() {
           <img src={godlo} alt="Godło Rzeczypospolitej Polskiej" width={573} height={666} className="h-[72px] w-auto" />
           <div className="font-serif leading-tight text-primary">
             <div className="text-2xl md:text-[28px]">Sąd Rejonowy</div>
-            <div className="pl-12 text-base md:text-lg">w Pińczowie</div>
+            <div className="pl-12 text-base md:text-lg">Poznań – Stare Miasto</div>
+            <div className="pl-12 text-sm md:text-base">w Poznaniu</div>
           </div>
         </Link>
 

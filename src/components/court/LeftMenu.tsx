@@ -41,7 +41,7 @@ const GROUPS: { title: string; bg: string; items: Item[] }[] = [
       { label: "Logowanie pracowników", to: "/logowanie" },
       { label: "Sędziowie i asesorzy", to: "/sedziowie" },
       { label: "Sprawdź odpowiedź sądu", to: "/sprawdz-zapytanie" },
-      { label: "Elektroniczne Księgi Wieczyste", href: "" },
+      { label: "Krajowy Rejestr Sądowy", href: "https://wyszukiwarka-krs.ms.gov.pl/" },
       { label: "Orzecznictwo", to: "/orzecznictwo" },
       { label: "Krajowy Rejestr Karny", href: "" },
     ],

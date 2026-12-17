@@ -10,13 +10,13 @@ import { zapiszZapytanie } from "@/lib/zapisane-zapytania";
 export const Route = createFileRoute("/kontakt")({
   head: () => ({
     meta: [
-      { title: "Formularz kontaktowy – Sąd Rejonowy w Pińczowie" },
+      { title: "Formularz kontaktowy – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       {
         name: "description",
-        content: "Zadaj pytanie lub opisz swoją sprawę – pracownik Sądu Rejonowego w Pińczowie odpowie przez stronę.",
+        content: "Zadaj pytanie lub opisz swoją sprawę – pracownik Sądu Rejonowego Poznań – Stare Miasto w Poznaniu odpowie przez stronę.",
       },
-      { property: "og:title", content: "Formularz kontaktowy – Sąd Rejonowy w Pińczowie" },
-      { property: "og:description", content: "Zapytania obywateli do Sądu Rejonowego w Pińczowie z odpowiedzią online." },
+      { property: "og:title", content: "Formularz kontaktowy – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { property: "og:description", content: "Zapytania obywateli do Sądu Rejonowego Poznań – Stare Miasto w Poznaniu z odpowiedzią online." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

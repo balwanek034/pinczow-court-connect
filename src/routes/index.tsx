@@ -24,16 +24,16 @@ import { LeftMenu } from "@/components/court/LeftMenu";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Sąd Rejonowy w Pińczowie – strona główna" },
+      { title: "Sąd Rejonowy Poznań – Stare Miasto w Poznaniu – strona główna" },
       {
         name: "description",
         content:
-          "Sąd Rejonowy w Pińczowie: aktualności, wokanda, wydziały, godziny urzędowania i dane kontaktowe.",
+          "Sąd Rejonowy Poznań – Stare Miasto w Poznaniu: aktualności, wokanda, wydziały, godziny urzędowania i dane kontaktowe.",
       },
-      { property: "og:title", content: "Sąd Rejonowy w Pińczowie" },
+      { property: "og:title", content: "Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       {
         property: "og:description",
-        content: "Aktualności, wokanda, wydziały i dane kontaktowe Sądu Rejonowego w Pińczowie.",
+        content: "Aktualności, wokanda, wydziały i dane kontaktowe Sądu Rejonowego Poznań – Stare Miasto w Poznaniu.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -91,7 +91,7 @@ function Index() {
     <main id="tresc">
       <img
         src={budynek}
-        alt="Budynek Sądu Rejonowego w Pińczowie przy ul. 3 Maja 12a"
+        alt="Budynek Sądu Rejonowego Poznań – Stare Miasto w Poznaniu – zdjęcie ilustracyjne"
         width={1600}
         height={640}
         className="h-[220px] w-full object-cover md:h-[330px]"
@@ -152,7 +152,7 @@ function Index() {
               <p className="mb-2 flex gap-3">
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <span>
-                  ul. 3 Maja 12 a (siedziba główna), ul. 1 Maja 10 (siedziba II Wydziału Karnego) {SAD.kod}
+                  {SAD.adres} (siedziba główna), {SAD.adresCywilnyII} (II Wydział Cywilny), {SAD.kod}
                 </span>
               </p>
               <p className="mb-1 flex items-center gap-3">

@@ -6,13 +6,13 @@ import { KIEROWNICTWO, WYDZIALY } from "@/data/sad";
 export const Route = createFileRoute("/struktura-organizacyjna")({
   head: () => ({
     meta: [
-      { title: "Struktura organizacyjna – Sąd Rejonowy w Pińczowie" },
+      { title: "Struktura organizacyjna – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       {
         name: "description",
-        content: "Prezes, Wiceprezes, Kierownik Finansowy i przewodniczący wydziałów Sądu Rejonowego w Pińczowie.",
+        content: "Prezes, Wiceprezes, Kierownik Finansowy i przewodniczący wydziałów Sądu Rejonowego Poznań – Stare Miasto w Poznaniu.",
       },
-      { property: "og:title", content: "Struktura organizacyjna – Sąd Rejonowy w Pińczowie" },
-      { property: "og:description", content: "Kierownictwo sądu i przewodniczący wydziałów Sądu Rejonowego w Pińczowie." },
+      { property: "og:title", content: "Struktura organizacyjna – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { property: "og:description", content: "Kierownictwo sądu i przewodniczący wydziałów Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

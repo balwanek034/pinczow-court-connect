@@ -1,25 +1,26 @@
-// Dane teleadresowe pochodzą z publicznie dostępnych informacji o Sądzie Rejonowym w Pińczowie.
+// Dane teleadresowe pochodzą z publicznie dostępnych informacji o Sądzie Rejonowym Poznań – Stare Miasto w Poznaniu.
 
 export const SAD = {
-  nazwa: "Sąd Rejonowy w Pińczowie",
-  nadrzedny: "Sąd Okręgowy w Kielcach",
-  apelacja: "Apelacja krakowska",
-  adres: "ul. 3 Maja 12a",
-  adresKarny: "ul. 1 Maja 10",
-  kod: "28-400 Pińczów",
-  centrala: "",
-  informacja: "",
-  faksAdm: "",
-  faksKarny: "",
-  email: "",
-  nip: "",
-  regon: "",
-  portal: "",
+  nazwa: "Sąd Rejonowy Poznań – Stare Miasto w Poznaniu",
+  nadrzedny: "Sąd Okręgowy w Poznaniu",
+  apelacja: "Apelacja poznańska",
+  adres: "ul. Młyńska 1a",
+  adresKarny: "ul. Młyńska 1a",
+  adresCywilnyII: "ul. Trójpole 21",
+  kod: "61-729 Poznań",
+  centrala: "61 666 08 50",
+  informacja: "61 666 08 50 (wew. 2)",
+  faksAdm: "—",
+  faksKarny: "—",
+  email: "boi@poznan-staremiasto.sr.gov.pl",
+  nip: "7781450568",
+  regon: "300705978",
+  portal: "https://poznan-staremiasto.sr.gov.pl/",
 };
 
 export const GODZINY = [
-  { dzien: "Poniedziałek", urzedowanie: "7:45 – 18:00", interesanci: "9:00 – 18:00" },
-  { dzien: "Wtorek – Piątek", urzedowanie: "7:45 – 15:45", interesanci: "8:15 – 15:15" },
+  { dzien: "Poniedziałek", urzedowanie: "7:30 – 18:00", interesanci: "7:45 – 18:00" },
+  { dzien: "Wtorek – Piątek", urzedowanie: "7:30 – 15:30", interesanci: "7:45 – 15:15" },
 ];
 
 export type Wydzial = {
@@ -43,55 +44,69 @@ export const WYDZIALY: Wydzial[] = [
     numer: "I",
     nazwa: "Wydział Cywilny",
     skrot: "C",
-    sekretariat: "-",
-    tel: "-",
-    faks: "-",
-    email: "-",
-    adres: "ul. 3 Maja 12a",
+    sekretariat: "II piętro, pok. 218",
+    tel: "61 46 82 633",
+    faks: "61 46 82 628",
+    email: "wydzial1@poznan-staremiasto.sr.gov.pl",
+    adres: "ul. Młyńska 1a",
     wlasciwosc:
       "Rozpoznawanie spraw cywilnych w I instancji, w tym spraw o zapłatę, z zakresu prawa pracy, spadkowych, nieprocesowych oraz postępowanie zabezpieczające i egzekucyjne.",
   },
   {
+    id: "cywilny-ii",
+    przewodniczacy: "vacat",
+    numer: "II",
+    nazwa: "Wydział Cywilny",
+    skrot: "C",
+    sekretariat: "I piętro, pok. 104",
+    tel: "61 29 55 486",
+    faks: "—",
+    email: "wydzial2@poznan-staremiasto.sr.gov.pl",
+    adres: "ul. Trójpole 21",
+    wlasciwosc:
+      "Rozpoznawanie spraw cywilnych w I instancji oraz prowadzenie postępowań nieprocesowych należących do właściwości wydziału.",
+  },
+  {
     id: "karny",
     przewodniczacy: "SSR Patryk Leszczyński",
-    numer: "II",
+    numer: "III",
     nazwa: "Wydział Karny",
     skrot: "K",
-    sekretariat: "pok. nr 1, parter",
-    adres: "ul. 1 Maja 10",
-    tel: "-",
-    faks: "-",
-    email: "-",
+    sekretariat: "sekretariat wydziału",
+    adres: "ul. Młyńska 1a",
+    tel: "61 666 08 50 (wew. 2)",
+    faks: "—",
+    email: "boi@poznan-staremiasto.sr.gov.pl",
     wlasciwosc:
-      "Rozpoznawanie spraw karnych I instancji, rozstrzyganie w II instancji środków odwoławczych od orzeczeń prokuratorskich oraz postępowanie wykonawcze w zakresie wydawanych w wydziale orzeczeń.",
+      "Rozpoznawanie spraw karnych i karnych skarbowych, spraw o wykroczenia oraz wykonywanie orzeczeń wydanych w tych sprawach.",
   },
   {
     id: "rodzinny",
     przewodniczacy: "vacat",
-    numer: "III",
+    numer: "IV",
     nazwa: "Wydział Rodzinny i Nieletnich",
     skrot: "RC / Nkd",
-    sekretariat: "pok. nr 37, II piętro",
-    adres: "ul. 3 Maja 12a",
-    tel: "-",
-    faks: "-",
-    email: "-",
+    sekretariat: "I piętro, pok. 138",
+    adres: "ul. Młyńska 1a",
+    tel: "61 46 82 682",
+    faks: "61 46 82 687",
+    email: "wydzial4@poznan-staremiasto.sr.gov.pl",
     wlasciwosc:
-      "Sprawy z zakresu prawa rodzinnego i opiekuńczego, sprawy nieletnich, sprawy osób uzależnionych od alkoholu i środków odurzających oraz sprawy z ustawy o ochronie zdrowia psychicznego.",
+      "Sprawy z zakresu prawa rodzinnego i opiekuńczego, sprawy nieletnich, sprawy osób uzależnionych oraz sprawy z ustawy o ochronie zdrowia psychicznego.",
   },
   {
     id: "ksiegi",
     przewodniczacy: "vacat",
-    numer: "IV",
+    numer: "V",
     nazwa: "Wydział Ksiąg Wieczystych",
     skrot: "Kw",
-    sekretariat: "pok. nr 1, parter",
-    adres: "ul. 3 Maja 12a",
-    tel: "-",
-    faks: "-",
-    email: "-",
+    sekretariat: "parter, pok. 38",
+    adres: "ul. Młyńska 1a",
+    tel: "61 666 08 50 (wew. 4)",
+    faks: "61 46 82 714",
+    email: "wydzial5@poznan-staremiasto.sr.gov.pl",
     wlasciwosc:
-      "Prowadzenie ksiąg wieczystych dla nieruchomości położonych na obszarze właściwości Sądu, zakładanie ksiąg, dokonywanie wpisów oraz wydawanie odpisów i wyciągów.",
+      "Prowadzenie ksiąg wieczystych dla nieruchomości położonych na obszarze właściwości wydziału, zakładanie ksiąg, dokonywanie wpisów oraz wydawanie odpisów i wyciągów.",
   },
 ];
 
@@ -101,13 +116,13 @@ export type Funkcja = { funkcja: string; osoba: string; opis: string; przyjecia?
 // Kolejność: Prezes, Wiceprezes, pozostali.
 export const KIEROWNICTWO: [Funkcja, Funkcja, ...Funkcja[]] = [
   {
-    funkcja: "Prezes Sądu Rejonowego w Pińczowie",
+    funkcja: "Prezes Sądu Rejonowego Poznań – Stare Miasto w Poznaniu",
     osoba: "SSR Tadeusz Mrokowski",
     opis: "Kieruje sądem i reprezentuje go na zewnątrz, sprawuje nadzór administracyjny nad działalnością wydziałów oraz pełni czynności zwierzchnika służbowego sędziów i asesorów.",
-    przyjecia: "Skargi i wnioski: poniedziałek 15:00 – 17:00, pok. nr 30, I piętro (ul. 3 Maja 12a)",
+    przyjecia: "Skargi i wnioski: poniedziałek 15:00 – 17:00, pok. nr 30, I piętro (ul. Młyńska 1a)",
   },
   {
-    funkcja: "Wiceprezes Sądu Rejonowego w Pińczowie",
+    funkcja: "Wiceprezes Sądu Rejonowego Poznań – Stare Miasto w Poznaniu",
     osoba: "vacat",
     opis: "Zastępuje Prezesa Sądu w czasie jego nieobecności oraz wykonuje czynności z zakresu nadzoru administracyjnego powierzone zarządzeniem Prezesa.",
     przyjecia: "W zastępstwie Prezesa – w tych samych godzinach, pok. nr 30",
@@ -136,7 +151,8 @@ export const NAZWY_STATUSU: Record<"nowe" | "w_toku" | "zamkniete", string> = {
   zamkniete: "Zakończone",
 };
 
-export const OBSZAR = "miasto Pińczów oraz gminy: Pińczów, Działoszyce, Kije, Michałów, Złota";
+export const OBSZAR =
+  "miasto Poznań oraz gminy: Czerwonak, Dopiewo, Komorniki, Luboń, Murowana Goślina, Puszczykowo, Suchy Las, Swarzędz i Tarnowo Podgórne – według właściwości poszczególnych wydziałów";
 
 export type Aktualnosc = {
   id: string;
@@ -153,16 +169,16 @@ export const AKTUALNOSCI: Aktualnosc[] = [
     data: "2026-11-06",
     tytul: "Komunikat w sprawie pracy Sądu w dniu 11 listopada 2026 r.",
     lead:
-      "Uprzejmie informujemy, że w dniu 11 listopada 2026 r. (środa) – Narodowe Święto Niepodległości – Sąd Rejonowy w Pińczowie będzie nieczynny. Biuro Podawcze oraz Punkt Informacyjny wznowią pracę 12 listopada 2026 r. od godz. 7:45.",
+      "Uprzejmie informujemy, że w dniu 11 listopada 2026 r. (środa) – Narodowe Święto Niepodległości – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu będzie nieczynny. Biuro Podawcze oraz Punkt Informacyjny wznowią pracę 12 listopada 2026 r. od godz. 7:45.",
     kategoria: "Komunikat",
     wazne: true,
   },
   {
     id: "staz-2026",
     data: "2026-11-03",
-    tytul: "Ogłoszenie o naborze na stanowisko stażysty w II Wydziale Karnym (nr ref. Adm-1110-4/26)",
+    tytul: "Ogłoszenie o naborze na stanowisko stażysty w III Wydziale Karnym (nr ref. Adm-1110-4/26)",
     lead:
-      "Prezes Sądu Rejonowego w Pińczowie ogłasza nabór na 1 stanowisko stażysty w pełnym wymiarze czasu pracy. Termin składania dokumentów upływa 20 listopada 2026 r. (decyduje data wpływu do Sądu).",
+      "Prezes Sądu Rejonowego Poznań – Stare Miasto w Poznaniu ogłasza nabór na 1 stanowisko stażysty w pełnym wymiarze czasu pracy. Termin składania dokumentów upływa 20 listopada 2026 r. (decyduje data wpływu do Sądu).",
     kategoria: "Praca",
   },
   {
@@ -178,7 +194,7 @@ export const AKTUALNOSCI: Aktualnosc[] = [
     data: "2026-10-12",
     tytul: "Międzynarodowy Dzień Mediacji – dyżury mediatorów w budynku Sądu",
     lead:
-      "W dniu 16 października 2026 r. w godzinach 9:00–14:00 w holu Sądu przy ul. 3 Maja 12a dyżurować będą mediatorzy stali, którzy bezpłatnie udzielą informacji o mediacji w sprawach cywilnych, rodzinnych i karnych.",
+      "W dniu 16 października 2026 r. w godzinach 9:00–14:00 w holu Sądu przy ul. Młyńskiej 1a dyżurować będą mediatorzy stali, którzy bezpłatnie udzielą informacji o mediacji w sprawach cywilnych, rodzinnych i karnych.",
     kategoria: "Wydarzenie",
   },
   {
@@ -194,7 +210,7 @@ export const AKTUALNOSCI: Aktualnosc[] = [
     data: "2026-09-22",
     tytul: "Zapytanie ofertowe na dostawę materiałów biurowych i tonerów w 2027 r.",
     lead:
-      "Sąd Rejonowy w Pińczowie zaprasza do złożenia oferty na sukcesywną dostawę materiałów biurowych oraz materiałów eksploatacyjnych do urządzeń drukujących. Oferty należy składać do 6 października 2026 r.",
+      "Sąd Rejonowy Poznań – Stare Miasto w Poznaniu zaprasza do złożenia oferty na sukcesywną dostawę materiałów biurowych oraz materiałów eksploatacyjnych do urządzeń drukujących. Oferty należy składać do 6 października 2026 r.",
     kategoria: "Ogłoszenie",
   },
 ];

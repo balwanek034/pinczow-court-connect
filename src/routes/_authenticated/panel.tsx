@@ -20,9 +20,9 @@ import { NAZWY_ROL, useAuth } from "@/hooks/useAuth";
 export const Route = createFileRoute("/_authenticated/panel")({
   head: () => ({
     meta: [
-      { title: "Panel pracownika – Sąd Rejonowy w Pińczowie" },
-      { name: "description", content: "Panel wewnętrzny pracownika Sądu Rejonowego w Pińczowie." },
-      { property: "og:title", content: "Panel pracownika – Sąd Rejonowy w Pińczowie" },
+      { title: "Panel pracownika – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { name: "description", content: "Panel wewnętrzny pracownika Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
+      { property: "og:title", content: "Panel pracownika – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       { property: "og:description", content: "Panel wewnętrzny pracownika sądu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -390,9 +390,10 @@ function Panel() {
                   className="w-full border border-border bg-background px-3 py-1.5 text-sm"
                 >
                   <option value="I Wydział Cywilny">I Wydział Cywilny</option>
-                  <option value="II Wydział Karny">II Wydział Karny</option>
-                  <option value="III Wydział Rodzinny i Nieletnich">III Wydział Rodzinny i Nieletnich</option>
-                  <option value="IV Wydział Ksiąg Wieczystych">IV Wydział Ksiąg Wieczystych</option>
+                  <option value="II Wydział Cywilny">II Wydział Cywilny</option>
+                  <option value="III Wydział Karny">III Wydział Karny</option>
+                  <option value="IV Wydział Rodzinny i Nieletnich">IV Wydział Rodzinny i Nieletnich</option>
+                  <option value="V Wydział Ksiąg Wieczystych">V Wydział Ksiąg Wieczystych</option>
                 </select>
               </div>
 
@@ -571,9 +572,10 @@ function Panel() {
                   className="w-full border border-border bg-background px-3 py-1.5 text-sm"
                 >
                   <option value="I Wydział Cywilny">I Wydział Cywilny</option>
-                  <option value="II Wydział Karny">II Wydział Karny</option>
-                  <option value="III Wydział Rodzinny i Nieletnich">III Wydział Rodzinny i Nieletnich</option>
-                  <option value="IV Wydział Ksiąg Wieczystych">IV Wydział Ksiąg Wieczystych</option>
+                  <option value="II Wydział Cywilny">II Wydział Cywilny</option>
+                  <option value="III Wydział Karny">III Wydział Karny</option>
+                  <option value="IV Wydział Rodzinny i Nieletnich">IV Wydział Rodzinny i Nieletnich</option>
+                  <option value="V Wydział Ksiąg Wieczystych">V Wydział Ksiąg Wieczystych</option>
                 </select>
               </div>
 

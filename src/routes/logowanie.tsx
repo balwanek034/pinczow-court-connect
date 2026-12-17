@@ -11,10 +11,10 @@ import { czyJestAdministrator, utworzPierwszegoAdministratora } from "@/lib/empl
 export const Route = createFileRoute("/logowanie")({
   head: () => ({
     meta: [
-      { title: "Logowanie pracowników – Sąd Rejonowy w Pińczowie" },
-      { name: "description", content: "Logowanie do systemu wewnętrznego dla pracowników Sądu Rejonowego w Pińczowie." },
-      { property: "og:title", content: "Logowanie pracowników – Sąd Rejonowy w Pińczowie" },
-      { property: "og:description", content: "System wewnętrzny dla pracowników Sądu Rejonowego w Pińczowie." },
+      { title: "Logowanie pracowników – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { name: "description", content: "Logowanie do systemu wewnętrznego dla pracowników Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
+      { property: "og:title", content: "Logowanie pracowników – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { property: "og:description", content: "System wewnętrzny dla pracowników Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -66,7 +66,7 @@ function Logowanie() {
           <div className="mb-4 flex gap-3 border-l-4 border-primary bg-surface p-4">
             <ShieldAlert className="h-6 w-6 shrink-0 text-primary" />
             <p>
-              Dostęp wyłącznie dla <b>upoważnionych pracowników Sądu Rejonowego w Pińczowie</b>. Konta zakłada
+              Dostęp wyłącznie dla <b>upoważnionych pracowników Sądu Rejonowego Poznań – Stare Miasto w Poznaniu</b>. Konta zakłada
               administrator systemu. Próby nieuprawnionego dostępu są rejestrowane.
             </p>
           </div>

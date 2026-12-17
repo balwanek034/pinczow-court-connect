@@ -6,13 +6,13 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/sedziowie")({
   head: () => ({
     meta: [
-      { title: "Sędziowie i asesorzy sądowi – Sąd Rejonowy w Pińczowie" },
+      { title: "Sędziowie i asesorzy sądowi – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       {
         name: "description",
-        content: "Wykaz sędziów i asesorów sądowych orzekających w Sądzie Rejonowym w Pińczowie wraz z przydziałem do wydziałów.",
+        content: "Wykaz sędziów i asesorów sądowych orzekających w Sądzie Rejonowym Poznań – Stare Miasto w Poznaniu wraz z przydziałem do wydziałów.",
       },
-      { property: "og:title", content: "Sędziowie i asesorzy sądowi – Sąd Rejonowy w Pińczowie" },
-      { property: "og:description", content: "Wykaz sędziów i asesorów sądowych Sądu Rejonowego w Pińczowie." },
+      { property: "og:title", content: "Sędziowie i asesorzy sądowi – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { property: "og:description", content: "Wykaz sędziów i asesorów sądowych Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -43,7 +43,7 @@ function Sedziowie() {
   return (
     <PageShell crumbs={["Działalność sądu", "Sędziowie i asesorzy"]} title="Sędziowie i asesorzy sądowi">
       <p className="mb-6 text-sm leading-relaxed">
-        Wykaz osób pełniących urząd na stanowisku sędziego oraz asesora sądowego w Sądzie Rejonowym w Pińczowie, wraz z
+        Wykaz osób pełniących urząd na stanowisku sędziego oraz asesora sądowego w Sądzie Rejonowym Poznań – Stare Miasto w Poznaniu, wraz z
         pełnionymi funkcjami i przydziałem do wydziałów.
       </p>
       {isLoading && <p className="text-sm text-muted-foreground">Wczytywanie…</p>}

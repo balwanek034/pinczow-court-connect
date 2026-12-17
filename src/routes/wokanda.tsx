@@ -7,10 +7,10 @@ import { najblizszeDni, toISO } from "@/data/wokanda";
 export const Route = createFileRoute("/wokanda")({
   head: () => ({
     meta: [
-      { title: "Wokanda – Sąd Rejonowy w Pińczowie" },
-      { name: "description", content: "Wokanda: terminy posiedzeń i rozpraw w Sądzie Rejonowym w Pińczowie." },
-      { property: "og:title", content: "Wokanda – Sąd Rejonowy w Pińczowie" },
-      { property: "og:description", content: "Terminy posiedzeń i rozpraw w Sądzie Rejonowym w Pińczowie." },
+      { title: "Wokanda – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { name: "description", content: "Wokanda: terminy posiedzeń i rozpraw w Sądzie Rejonowym Poznań – Stare Miasto w Poznaniu." },
+      { property: "og:title", content: "Wokanda – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
+      { property: "og:description", content: "Terminy posiedzeń i rozpraw w Sądzie Rejonowym Poznań – Stare Miasto w Poznaniu." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -21,9 +21,10 @@ export const Route = createFileRoute("/wokanda")({
 const WYDZIALY = [
   "Wszystkie",
   "I Wydział Cywilny",
-  "II Wydział Karny",
-  "III Wydział Rodzinny i Nieletnich",
-  "IV Wydział Ksiąg Wieczystych",
+  "II Wydział Cywilny",
+  "III Wydział Karny",
+  "IV Wydział Rodzinny i Nieletnich",
+  "V Wydział Ksiąg Wieczystych",
 ];
 
 interface SprawaZapisana {
