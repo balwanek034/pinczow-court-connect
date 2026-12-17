@@ -11,8 +11,6 @@ import {
   Send,
   Clock,
   XCircle,
-  ShieldCheck,
-  Scale,
 } from "lucide-react";
 import { PageShell } from "@/components/court/PageShell";
 
@@ -33,18 +31,9 @@ export interface PodmiotKRS {
   formaPrawna: string;
   nip: string;
   regon: string;
-  kraj: string;
-  wojewodztwo: string;
-  powiat: string;
-  gmina: string;
   miejscowosc: string;
   adres: string;
-  kodPocztowy: string;
-  emailSpolki: string;
   kapital: string;
-  liczbaUdzialow: string;
-  wartoscUdzialu: string;
-  aktNotarialny: string;
   zarzad: string;
   sposobReprezentacji: string;
   pkd: string;
@@ -59,12 +48,8 @@ export interface WniosekKRS {
   nazwa: string;
   formaPrawna: string;
   adres: string;
-  kodPocztowy: string;
-  emailSpolki: string;
+  miejscowosc: string;
   kapital: string;
-  liczbaUdzialow: string;
-  wartoscUdzialu: string;
-  aktNotarialny: string;
   zarzad: string;
   sposobReprezentacji: string;
   pkd: string;
@@ -85,21 +70,12 @@ const STARTOWE_PODMIOTY: PodmiotKRS[] = [
     formaPrawna: "SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
     nip: "7773249102",
     regon: "389124019",
-    kraj: "POLSKA",
-    wojewodztwo: "WIELKOPOLSKIE",
-    powiat: "M. POZNAŃ",
-    gmina: "M. POZNAŃ",
     miejscowosc: "POZNAŃ",
     adres: "ul. Garbary 45",
-    kodPocztowy: "61-869",
-    emailSpolki: "biuro@wkl-poznan.pl",
     kapital: "100 000,00 PLN",
-    liczbaUdzialow: "2 000",
-    wartoscUdzialu: "50,00 PLN",
-    aktNotarialny: "14.02.2021 r., Kancelaria Notarialna w Poznaniu, Notariusz Anna Dąbrowska, Rep. A nr 2104/2021",
     zarzad: "Piotr Wiśniewski (PESEL: 85041209123) – Prezes Zarządu",
     sposobReprezentacji: "Do składania oświadczeń w imieniu spółki uprawniony jest każdy członek zarządu samodzielnie.",
-    pkd: "49.41.Z - Transport drogowy towarów (przeważająca), 52.10.B - Magazynowanie i przechowywanie towarów, 52.29.C - Działalność pozostałych agencji transportowych",
+    pkd: "49.41.Z - Transport drogowy towarów (przeważająca), 52.10.B - Magazynowanie i przechowywanie towarów",
     dataRejestracji: "14.03.2021",
     status: "AKTYWNY",
   },
@@ -110,21 +86,12 @@ const STARTOWE_PODMIOTY: PodmiotKRS[] = [
     formaPrawna: "SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
     nip: "7781920381",
     regon: "391029341",
-    kraj: "POLSKA",
-    wojewodztwo: "WIELKOPOLSKIE",
-    powiat: "M. POZNAŃ",
-    gmina: "M. POZNAŃ",
     miejscowosc: "POZNAŃ",
     adres: "ul. Wrocławska 12/4",
-    kodPocztowy: "61-838",
-    emailSpolki: "kontakt@sm-security.poznan.pl",
     kapital: "50 000,00 PLN",
-    liczbaUdzialow: "1 000",
-    wartoscUdzialu: "50,00 PLN",
-    aktNotarialny: "12.08.2022 r., Kancelaria Notarialna w Poznaniu, Notariusz Krzysztof Kaczmarek, Rep. A nr 5491/2022",
     zarzad: "Marek Kamiński (PESEL: 88100504192) – Prezes Zarządu, Tomasz Nowak (PESEL: 91021408122) – Wiceprezes Zarządu",
-    sposobReprezentacji: "W przypadku zarządu wieloosobowego do składania oświadczeń w imieniu spółki wymagane jest współdziałanie dwóch członków zarządu albo jednego członka zarządu łącznie z prokurentem.",
-    pkd: "80.10.Z - Działalność ochroniarska, z wyłączeniem obsługi systemów bezpieczeństwa (przeważająca), 80.20.Z - Działalność w zakresie systemów bezpieczeństwa",
+    sposobReprezentacji: "W przypadku zarządu wieloosobowego do składania oświadczeń wymagane jest współdziałanie dwóch członków zarządu.",
+    pkd: "80.10.Z - Działalność ochroniarska (przeważająca), 80.20.Z - Działalność w zakresie systemów bezpieczeństwa",
     dataRejestracji: "02.09.2022",
     status: "AKTYWNY",
   },
@@ -137,28 +104,20 @@ function KrsStrona() {
   const [szukaj, setSzukaj] = useState("");
   const [wybranyPodmiot, setWybranyPodmiot] = useState<PodmiotKRS | null>(null);
 
-  // Formularz KRS-W3
+  // Formularz KRS-W3 pod Roleplay (puste pola)
   const [wNazwa, setWNazwa] = useState("");
   const [wForma, setWForma] = useState("SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ");
   const [wUlica, setWUlica] = useState("");
-  const [wKod, setWKod] = useState("61-851");
-  const [wEmailSpolki, setWEmailSpolki] = useState("");
-  const [wDataAktu, setWDataAktu] = useState("");
-  const [wNotariusz, setWNotariusz] = useState("Notariusz Janusz Wiśniewski, Kancelaria Notarialna w Poznaniu, Rep. A nr 3120/2026");
-  const [wKapital, setWKapital] = useState("50 000,00 PLN");
-  const [wLiczbaUdzialow, setWLiczbaUdzialow] = useState("1 000");
-  const [wWartoscUdzialu, setWWartoscUdzialu] = useState("50,00 PLN");
-  const [wReprezentacjaRegula, setWReprezentacjaRegula] = useState(
-    "W przypadku zarządu wieloosobowego do składania oświadczeń w imieniu spółki upoważniony jest każdy członek zarządu samodzielnie do kwoty 100.000 zł, a powyżej tej kwoty wymagane jest współdziałanie dwóch członków zarządu."
-  );
+  const [wMiejscowosc, setWMiejscowosc] = useState("Poznań");
+  const [wKapital, setWKapital] = useState("");
+  const [wReprezentacjaRegula, setWReprezentacjaRegula] = useState("");
   const [wSkladZarzadu, setWSkladZarzadu] = useState("");
-  const [wPkdGlowny, setWPkdGlowny] = useState("49.41.Z - Transport drogowy towarów");
-  const [wPkdDodatkowy, setWPkdDodatkowy] = useState("46.90.Z - Sprzedaż hurtowa niewyspecjalizowana, 52.10.B - Magazynowanie towarów");
+  const [wPkdGlowny, setWPkdGlowny] = useState("");
+  const [wPkdDodatkowy, setWPkdDodatkowy] = useState("");
 
   // Wnioskodawca
   const [wWnioskodawca, setWWnioskodawca] = useState("");
   const [wPeselWnioskodawcy, setWPeselWnioskodawcy] = useState("");
-  const [wAdresWnioskodawcy, setWAdresWnioskodawcy] = useState("");
   const [wKontakt, setWKontakt] = useState("");
 
   const [ostatniWniosek, setOstatniWniosek] = useState<WniosekKRS | null>(null);
@@ -210,19 +169,15 @@ function KrsStrona() {
       nazwa: wNazwa.trim().toUpperCase(),
       formaPrawna: wForma,
       adres: wUlica.trim(),
-      kodPocztowy: wKod.trim(),
-      emailSpolki: wEmailSpolki.trim(),
-      kapital: wKapital.trim(),
-      liczbaUdzialow: wLiczbaUdzialow.trim(),
-      wartoscUdzialu: wWartoscUdzialu.trim(),
-      aktNotarialny: `${wDataAktu.trim()}, ${wNotariusz.trim()}`,
+      miejscowosc: wMiejscowosc.trim().toUpperCase(),
+      kapital: wKapital.trim() ? `${wKapital.trim()} PLN` : "50 000,00 PLN",
       zarzad: wSkladZarzadu.trim(),
-      sposobReprezentacji: wReprezentacjaRegula.trim(),
-      pkd: `${wPkdGlowny.trim()} (przeważająca); ${wPkdDodatkowy.trim()}`,
-      wnioskodawca: `${wWnioskodawca.trim()}, zam. ${wAdresWnioskodawcy.trim()}`,
+      sposobReprezentacji: wReprezentacjaRegula.trim() || "Do składania oświadczeń w imieniu spółki uprawniony jest każdy członek zarządu samodzielnie.",
+      pkd: wPkdDodatkowy.trim() ? `${wPkdGlowny.trim()} (przeważająca); ${wPkdDodatkowy.trim()}` : wPkdGlowny.trim(),
+      wnioskodawca: wWnioskodawca.trim(),
       peselWnioskodawcy: wPeselWnioskodawcy.trim(),
       kontakt: wKontakt.trim(),
-      oplataSadowa: "500,00 zł (wpis sądowy) + 100,00 zł (ogłoszenie w MSiG) – uiszczono na rachunek Sądu",
+      oplataSadowa: "500,00 zł (wpis sądowy) + 100,00 zł (MSiG) – uiszczono",
       status: "OCZEKUJE NA ROZPOZNANIE",
     };
 
@@ -248,12 +203,13 @@ function KrsStrona() {
   const resetFormularza = () => {
     setWNazwa("");
     setWUlica("");
-    setWEmailSpolki("");
-    setWDataAktu("");
+    setWKapital("");
+    setWReprezentacjaRegula("");
     setWSkladZarzadu("");
+    setWPkdGlowny("");
+    setWPkdDodatkowy("");
     setWWnioskodawca("");
     setWPeselWnioskodawcy("");
-    setWAdresWnioskodawcy("");
     setWKontakt("");
     setOstatniWniosek(null);
     setWidok("wybor");
@@ -265,15 +221,15 @@ function KrsStrona() {
         "Krajowy Rejestr Sądowy",
         widok === "szukaj" ? "Odpisy i Wyszukiwarka" : widok === "wniosek" ? "Wniosek KRS-W3" : widok === "status" ? "Stan sprawy" : "Wybór usługi",
       ]}
-      title="Elektroniczny Dostęp do Krajowego Rejestru Sądowego"
+      title="Krajowy Rejestr Sądowy – Portal Elektroniczny"
     >
       {/* 1. EKRAN GŁÓWNY */}
       {widok === "wybor" && (
         <div className="space-y-6">
           <div className="border-l-4 border-primary bg-surface p-4 text-xs leading-relaxed text-muted-foreground">
-            <b>Sąd Rejonowy Poznań – Stare Miasto w Poznaniu · VIII Wydział Gospodarczy Krajowego Rejestru Sądowego</b>
+            <b>Sąd Rejonowy Poznań – Stare Miasto w Poznaniu · VIII Wydział Gospodarczy KRS</b>
             <br />
-            Wydział właściwy dla spraw z zakresu rejestru przedsiębiorców oraz rejestru stowarzyszeń, innych organizacji społecznych i zawodowych, fundacji oraz samodzielnych publicznych zakładów opieki zdrowotnej.
+            Elektroniczny punkt dostępu do rejestru przedsiębiorców. Wybierz usługę, z której chcesz skorzystać:
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -293,12 +249,12 @@ function KrsStrona() {
                     Wyszukiwarka i Odpisy z KRS
                   </h3>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Pobierz urzędowy Aktualny Odpis z Rejestru Przedsiębiorców posiadający moc dokumentu wydawanego przez Centralną Informację KRS.
+                    Przeglądaj zarejestrowane firmy i pobierz urzędowy Aktualny Odpis z Rejestru Przedsiębiorców.
                   </p>
                 </div>
               </div>
               <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-xs font-bold text-primary">
-                <span>Przeglądaj rejestr podmiotów</span>
+                <span>Otwórz rejestr podmiotów</span>
                 <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </div>
             </div>
@@ -316,15 +272,15 @@ function KrsStrona() {
                 </div>
                 <div>
                   <h3 className="font-serif text-lg font-bold text-primary group-hover:underline">
-                    Wniosek rejestracyjny KRS-W3
+                    Wniosek o rejestrację spółki (KRS-W3)
                   </h3>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Złóż urzędowy elektroniczny wniosek o rejestrację podmiotu gospodarczego w rejestrze przedsiębiorców KRS.
+                    Złóż wniosek do VIII Wydziału Gospodarczego o wpis nowego podmiotu gospodarczego do rejestru KRS.
                   </p>
                 </div>
               </div>
               <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-xs font-bold text-primary">
-                <span>Wypełnij formularz KRS-W3 online</span>
+                <span>Wypełnij wniosek KRS-W3</span>
                 <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </div>
             </div>
@@ -339,7 +295,7 @@ function KrsStrona() {
               }}
               className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline"
             >
-              <Clock className="h-4 w-4" /> Posiadasz sygnaturę sprawy? Sprawdź zarządzenia orzecznika w toku rejestracji →
+              <Clock className="h-4 w-4" /> Masz sygnaturę sprawy? Sprawdź stan rozpoznania wniosku przez Sąd →
             </button>
           </div>
         </div>
@@ -352,13 +308,13 @@ function KrsStrona() {
             onClick={() => setWidok("wybor")}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
           >
-            <ArrowLeft className="h-4 w-4" /> Powrót do menu głównego KRS
+            <ArrowLeft className="h-4 w-4" /> Powrót do menu KRS
           </button>
 
           <form onSubmit={handleSzukajStatusu} className="border border-border bg-surface p-6 font-serif shadow-sm">
-            <h3 className="text-base font-bold text-primary">Elektroniczne sprawdzanie stanu sprawy rejestrowej</h3>
+            <h3 className="text-base font-bold text-primary">Sprawdzanie stanu sprawy rejestrowej</h3>
             <p className="mt-1 font-sans text-xs text-muted-foreground">
-              Wpisz sygnaturę akt nadaną w Urzędowym Poświadczeniu Odbioru (np. <code>VIII Ns-Rej.KRS 120/26</code>):
+              Wpisz sygnaturę akt sprawy (np. <code>VIII Ns-Rej.KRS 120/26</code>):
             </p>
             <div className="mt-3 flex gap-2 font-sans">
               <input
@@ -373,7 +329,7 @@ function KrsStrona() {
                 type="submit"
                 className="bg-primary px-6 py-2 text-xs font-bold uppercase text-primary-foreground hover:bg-primary/90"
               >
-                Sprawdź stan sprawy
+                Sprawdź
               </button>
             </div>
           </form>
@@ -381,36 +337,36 @@ function KrsStrona() {
           {wynikStatusu && (
             <div className="border border-border bg-surface p-6 font-serif shadow-sm">
               <div className="border-b border-border pb-3">
-                <span className="font-sans text-xs uppercase tracking-wider text-muted-foreground">Ewidencja wniosków rejestrowych:</span>
+                <span className="font-sans text-xs uppercase tracking-wider text-muted-foreground">Sprawa rejestrowa:</span>
                 <h4 className="text-lg font-bold text-primary">{wynikStatusu.nazwa}</h4>
                 <div className="font-sans font-mono text-xs text-muted-foreground">Sygnatura: {wynikStatusu.sygnatura}</div>
               </div>
 
               <div className="mt-4 space-y-3 font-sans text-xs">
-                <div><b>Data wpływu do Sądu Rejestrowego:</b> {wynikStatusu.dataWplywu}</div>
+                <div><b>Data wpływu:</b> {wynikStatusu.dataWplywu}</div>
                 <div><b>Wnioskodawca:</b> {wynikStatusu.wnioskodawca}</div>
                 <div className="flex items-center gap-2">
-                  <b>Stan rozpoznania:</b>
+                  <b>Stan sprawy:</b>
                   {wynikStatusu.status === "OCZEKUJE NA ROZPOZNANIE" && (
                     <span className="bg-amber-100 px-2 py-0.5 font-bold text-amber-900">
-                      W TOKU – Sprawa oczekuje na zarządzenie referendarza sądowego
+                      W TOKU – Sprawa oczekuje na orzeczenie referendarza sądowego
                     </span>
                   )}
                   {wynikStatusu.status === "WPISANY DO KRS" && (
                     <span className="bg-green-100 px-2 py-0.5 font-bold text-green-900">
-                      POSTANOWIENIE O WPISIE WYDANE (NADANY NUMER KRS: {wynikStatusu.krsNadany})
+                      POSTANOWIENIE O WPISIE WYDANE (NUMER KRS: {wynikStatusu.krsNadany})
                     </span>
                   )}
                   {wynikStatusu.status === "ZWROT WNIOSKU" && (
                     <span className="bg-red-100 px-2 py-0.5 font-bold text-red-900">
-                      ZARZĄDZENIE O ZWROCIE WNIOSKU Z POWODU BRAKÓW FORMALNYCH
+                      ZARZĄDZENIE O ZWROCIE WNIOSKU (BRAKI FORMALNE)
                     </span>
                   )}
                 </div>
 
                 {wynikStatusu.uzasadnienieDecyzji && (
                   <div className="border-l-2 border-primary bg-muted/40 p-3 italic">
-                    <b>Uzasadnienie orzecznika:</b> {wynikStatusu.uzasadnienieDecyzji}
+                    <b>Uzasadnienie sądu:</b> {wynikStatusu.uzasadnienieDecyzji}
                   </div>
                 )}
               </div>
@@ -419,13 +375,13 @@ function KrsStrona() {
 
           {brakStatusu && (
             <div className="border border-red-300 bg-red-50 p-4 text-xs text-red-900">
-              Nie znaleziono sprawy rejestrowej o podanej sygnaturze. Upewnij się, czy numer został wpisany poprawnie.
+              Nie znaleziono sprawy rejestrowej o podanej sygnaturze.
             </div>
           )}
         </div>
       )}
 
-      {/* 3. WYSZUKIWARKA I AUTENTYCZNY ODPIS */}
+      {/* 3. WYSZUKIWARKA I ODPIS KRS */}
       {widok === "szukaj" && (
         <div className="space-y-6">
           <button
@@ -439,7 +395,7 @@ function KrsStrona() {
           </button>
 
           {wybranyPodmiot ? (
-            /* WIDOK OFICJALNEGO ODPISU AKTUALNEGO Z REJESTRU PRZEDSIĘBIORCÓW */
+            /* WIDOK ODPISU AKTUALNEGO Z KRS */
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <button
@@ -452,11 +408,10 @@ function KrsStrona() {
                   onClick={() => window.print()}
                   className="inline-flex items-center gap-1.5 border border-border bg-surface px-3 py-1.5 text-xs font-semibold hover:bg-muted"
                 >
-                  <Printer className="h-3.5 w-3.5" /> Drukuj oficjalny odpis KRS
+                  <Printer className="h-3.5 w-3.5" /> Drukuj odpis KRS
                 </button>
               </div>
 
-              {/* DOKUMENT URZĘDOWY */}
               <div className="border-2 border-foreground/30 bg-surface p-6 font-serif shadow-md sm:p-10 text-foreground">
                 <div className="border-b-2 border-foreground/80 pb-4 text-center">
                   <div className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
@@ -466,7 +421,7 @@ function KrsStrona() {
                     KRAJOWY REJESTR SĄDOWY
                   </h1>
                   <div className="mt-1 text-xs font-bold">
-                    Stan na dzień: {new Date().toLocaleDateString("pl-PL")} godz. 12:00:00
+                    Stan na dzień: {new Date().toLocaleDateString("pl-PL")}
                   </div>
                   <div className="mt-1 font-mono text-sm font-bold text-primary">
                     Numer KRS: {wybranyPodmiot.krs}
@@ -480,39 +435,16 @@ function KrsStrona() {
                   {/* DZIAŁ 1 */}
                   <div className="border border-foreground/30">
                     <div className="border-b border-foreground/30 bg-muted/60 p-2 font-bold uppercase text-primary">
-                      Dział 1 – Podstawowe dane o podmiocie
+                      Dział 1 – Oznaczenie podmiotu i siedziba
                     </div>
                     <div className="divide-y divide-foreground/20">
-                      <div className="p-3">
-                        <div className="font-bold text-muted-foreground">Rubryka 1 – Dane podmiotu:</div>
-                        <div className="mt-1 grid gap-2 sm:grid-cols-2">
-                          <div><b>1. Oznaczenie formy prawnej:</b> {wybranyPodmiot.formaPrawna}</div>
-                          <div><b>2. Numer REGON:</b> <span className="font-mono">{wybranyPodmiot.regon}</span></div>
-                          <div><b>3. Numer NIP:</b> <span className="font-mono">{wybranyPodmiot.nip}</span></div>
-                          <div><b>4. Czy posiada status OPP:</b> NIE</div>
-                          <div className="sm:col-span-2"><b>5. Firma, pod którą spółka działa:</b> <span className="font-bold text-primary">{wybranyPodmiot.nazwa}</span></div>
-                        </div>
-                      </div>
-
-                      <div className="p-3">
-                        <div className="font-bold text-muted-foreground">Rubryka 2 – Siedziba i adres:</div>
-                        <div className="mt-1 grid gap-2 sm:grid-cols-2">
-                          <div><b>1. Kraj:</b> {wybranyPodmiot.kraj || "POLSKA"}</div>
-                          <div><b>2. Województwo:</b> {wybranyPodmiot.wojewodztwo || "WIELKOPOLSKIE"}</div>
-                          <div><b>3. Powiat:</b> {wybranyPodmiot.powiat || "M. POZNAŃ"}</div>
-                          <div><b>4. Gmina:</b> {wybranyPodmiot.gmina || "M. POZNAŃ"}</div>
-                          <div><b>5. Miejscowość:</b> {wybranyPodmiot.miejscowosc || "POZNAŃ"}</div>
-                          <div><b>6. Ulica i numer:</b> {wybranyPodmiot.adres}</div>
-                          <div><b>7. Kod pocztowy:</b> {wybranyPodmiot.kodPocztowy || "61-851"}</div>
-                          <div><b>8. Adres poczty elektronicznej:</b> {wybranyPodmiot.emailSpolki || "brak wpisu"}</div>
-                        </div>
-                      </div>
-
-                      <div className="p-3">
-                        <div className="font-bold text-muted-foreground">Rubryka 4 – Informacje o umowie spółki:</div>
-                        <div className="mt-1">
-                          <b>Akt założycielski:</b> {wybranyPodmiot.aktNotarialny || "Sporządzono w formie aktu notarialnego w Poznaniu."}
-                        </div>
+                      <div className="p-3 grid gap-2 sm:grid-cols-2">
+                        <div><b>1. Forma prawna:</b> {wybranyPodmiot.formaPrawna}</div>
+                        <div><b>2. Numer REGON:</b> <span className="font-mono font-bold">{wybranyPodmiot.regon}</span></div>
+                        <div><b>3. Numer NIP:</b> <span className="font-mono font-bold">{wybranyPodmiot.nip}</span></div>
+                        <div><b>4. Data wpisu:</b> {wybranyPodmiot.dataRejestracji}</div>
+                        <div className="sm:col-span-2"><b>5. Firma / Nazwa:</b> <span className="font-bold text-primary">{wybranyPodmiot.nazwa}</span></div>
+                        <div className="sm:col-span-2"><b>6. Siedziba i adres:</b> {wybranyPodmiot.adres}, {wybranyPodmiot.miejscowosc}</div>
                       </div>
                     </div>
                   </div>
@@ -520,27 +452,18 @@ function KrsStrona() {
                   {/* DZIAŁ 2 */}
                   <div className="border border-foreground/30">
                     <div className="border-b border-foreground/30 bg-muted/60 p-2 font-bold uppercase text-primary">
-                      Dział 2 – Reprezentacja, Kapitał i Nadzór
+                      Dział 2 – Kapitał i Reprezentacja
                     </div>
                     <div className="divide-y divide-foreground/20">
                       <div className="p-3">
-                        <div className="font-bold text-muted-foreground">Rubryka 1 – Kapitał zakładowy:</div>
-                        <div className="mt-1 grid gap-2 sm:grid-cols-3">
-                          <div><b>1. Wysokość kapitału:</b> <span className="font-bold">{wybranyPodmiot.kapital}</span></div>
-                          <div><b>2. Liczba udziałów:</b> {wybranyPodmiot.liczbaUdzialow || "1 000"}</div>
-                          <div><b>3. Wartość 1 udziału:</b> {wybranyPodmiot.wartoscUdzialu || "50,00 PLN"}</div>
-                        </div>
+                        <b>Wysokość kapitału zakładowego:</b> <span className="font-bold">{wybranyPodmiot.kapital}</span>
                       </div>
-
-                      <div className="p-3">
-                        <div className="font-bold text-muted-foreground">Rubryka 2 – Organ uprawniony do reprezentacji:</div>
-                        <div className="mt-1 space-y-1">
-                          <div><b>1. Nazwa organu:</b> ZARZĄD</div>
-                          <div><b>2. Sposób reprezentacji:</b> {wybranyPodmiot.sposobReprezentacji || "Do składania oświadczeń w imieniu spółki uprawniony jest każdy członek zarządu samodzielnie."}</div>
-                          <div className="pt-2"><b>3. Skład organu (osoby wchodzące w skład):</b></div>
-                          <div className="rounded border border-foreground/20 bg-muted/20 p-2 font-semibold text-primary">
-                            {wybranyPodmiot.zarzad}
-                          </div>
+                      <div className="p-3 space-y-1">
+                        <div><b>Organ reprezentacji:</b> ZARZĄD</div>
+                        <div><b>Sposób reprezentacji:</b> {wybranyPodmiot.sposobReprezentacji}</div>
+                        <div className="pt-2"><b>Skład Zarządu:</b></div>
+                        <div className="rounded border border-foreground/20 bg-muted/20 p-2 font-semibold text-primary">
+                          {wybranyPodmiot.zarzad}
                         </div>
                       </div>
                     </div>
@@ -549,41 +472,28 @@ function KrsStrona() {
                   {/* DZIAŁ 3 */}
                   <div className="border border-foreground/30">
                     <div className="border-b border-foreground/30 bg-muted/60 p-2 font-bold uppercase text-primary">
-                      Dział 3 – Przedmiot działalności
+                      Dział 3 – Przedmiot działalności (Kody PKD)
                     </div>
-                    <div className="p-3">
-                      <div className="font-bold text-muted-foreground">Rubryka 1 – Przedmiot działalności gospodarczej wg PKD:</div>
-                      <div className="mt-1 leading-relaxed">
-                        {wybranyPodmiot.pkd || "Działalność gospodarcza określona w akcie notarialnym spółki."}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* DZIAŁ 4 */}
-                  <div className="border border-foreground/30">
-                    <div className="border-b border-foreground/30 bg-muted/60 p-2 font-bold uppercase text-primary">
-                      Dział 4 – Wierzytelności i Zaległości
-                    </div>
-                    <div className="p-3 text-muted-foreground italic">
-                      Brak wpisów o zaległościach podatkowych, celnych lub egzekucyjnych.
+                    <div className="p-3 leading-relaxed">
+                      {wybranyPodmiot.pkd}
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-8 border-t-2 border-foreground/30 pt-4 text-center text-[10px] text-muted-foreground">
-                  <div>Identyfikator wydruku: <b>RP/KRS/{wybranyPodmiot.krs}/{new Date().getFullYear()}08141201</b></div>
+                  <div>Identyfikator dokumentu: <b>RP/KRS/{wybranyPodmiot.krs}/{new Date().getFullYear()}</b></div>
                   <div className="mt-1">
-                    Wydruk ma moc dokumentu wydawanego przez Centralną Informację KRS na podstawie art. 4 ust. 4aa ustawy z dnia 20 sierpnia 1997 r. o Krajowym Rejestrze Sądowym (Dz.U. z 2024 r. poz. 979).
+                    Wydruk wygenerowany elektronicznie z bazy danych Sądu Rejonowego Poznań – Stare Miasto w Poznaniu.
                   </div>
                 </div>
               </div>
             </div>
           ) : (
-            /* WYSZUKIWARKA */
+            /* LISTA WYSZUKIWANIA */
             <div className="space-y-6">
               <div className="border border-border bg-surface p-4 shadow-sm">
                 <label className="block text-xs font-bold uppercase text-primary">
-                  Wyszukiwarka podmiotów w Rejestrze Przedsiębiorców i Organizacji Społecznych:
+                  Wyszukaj firmę w rejestrze przedsiębiorców KRS:
                 </label>
                 <div className="mt-2 flex gap-2">
                   <div className="relative flex-1">
@@ -592,7 +502,7 @@ function KrsStrona() {
                       type="text"
                       value={szukaj}
                       onChange={(e) => setSzukaj(e.target.value)}
-                      placeholder="Wpisz nazwę podmiotu, numer KRS (10 cyfr), NIP lub REGON..."
+                      placeholder="Wpisz nazwę firmy, numer KRS lub NIP..."
                       className="w-full border border-border bg-background py-2 pl-9 pr-3 text-xs"
                     />
                   </div>
@@ -601,7 +511,7 @@ function KrsStrona() {
 
               <div className="space-y-3">
                 <div className="text-xs text-muted-foreground">
-                  Zarejestrowane podmioty spełniające kryteria: <span className="font-bold text-foreground">{przefiltrowane.length}</span>
+                  Zarejestrowane podmioty: <span className="font-bold text-foreground">{przefiltrowane.length}</span>
                 </div>
 
                 {przefiltrowane.map((p) => (
@@ -619,7 +529,7 @@ function KrsStrona() {
                         </div>
                         <h3 className="mt-1 text-sm font-bold text-foreground">{p.nazwa}</h3>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {p.adres}, {p.kodPocztowy || "61-851"} {p.miejscowosc || "Poznań"} · NIP: {p.nip} · REGON: {p.regon}
+                          {p.adres}, {p.miejscowosc} · NIP: {p.nip} · REGON: {p.regon}
                         </p>
                       </div>
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
@@ -631,7 +541,7 @@ function KrsStrona() {
 
                 {przefiltrowane.length === 0 && (
                   <div className="border border-border bg-surface p-8 text-center text-xs text-muted-foreground">
-                    Nie znaleziono podmiotów spełniających podane kryteria w rejestrze Sądu Rejonowego Poznań – Stare Miasto.
+                    Nie znaleziono podmiotów w rejestrze Sądu Rejonowego Poznań – Stare Miasto.
                   </div>
                 )}
               </div>
@@ -640,7 +550,7 @@ function KrsStrona() {
         </div>
       )}
 
-      {/* 4. ROZBUDOWANY FORMULARZ KRS-W3 ORAZ UPO */}
+      {/* 4. FORMULARZ KRS-W3 DOPASOWANY POD ROLEPLAY */}
       {widok === "wniosek" && (
         <div className="space-y-6">
           <button
@@ -680,8 +590,8 @@ function KrsStrona() {
 
                 <div className="border border-border p-4 space-y-2">
                   <div><b>Wnioskodawca:</b> {ostatniWniosek.wnioskodawca} (PESEL: {ostatniWniosek.peselWnioskodawcy})</div>
-                  <div><b>Opłata rejestrowa:</b> {ostatniWniosek.oplataSadowa}</div>
-                  <div><b>Pouczenie procesowe:</b> Wniosek został zarejestrowany pod wskazaną sygnaturą akt. Po zbadaniu wymogów formalnych i materialnych referendarz sądowy wyda postanowienie o wpisie podmiotu do Krajowego Rejestru Sądowego albo zarządzenie o wezwaniu do usunięcia braków formalnych.</div>
+                  <div><b>Opłata sądowa:</b> {ostatniWniosek.oplataSadowa}</div>
+                  <div><b>Pouczenie:</b> Wniosek został zarejestrowany. Pracownik sądu zweryfikuje wniosek i wyda postanowienie o wpisie spółki do KRS lub zarządzi zwrot z powodu braków.</div>
                 </div>
 
                 <div className="flex flex-wrap gap-3 pt-4">
@@ -689,7 +599,7 @@ function KrsStrona() {
                     onClick={() => window.print()}
                     className="border border-border bg-surface px-4 py-2 font-bold hover:bg-muted"
                   >
-                    Drukuj urzędowe UPO
+                    Drukuj potwierdzenie UPO
                   </button>
                   <button
                     onClick={() => {
@@ -710,7 +620,7 @@ function KrsStrona() {
               </div>
             </div>
           ) : (
-            /* PEŁNY REALISTYCZNY FORMULARZ KRS-W3 */
+            /* FORMULARZ ROLEPLAY */
             <form onSubmit={handleZlozWniosek} className="border border-border bg-surface p-6 font-serif shadow-sm sm:p-8">
               <div className="border-b border-border pb-4">
                 <div className="flex items-center justify-between">
@@ -718,22 +628,22 @@ function KrsStrona() {
                   <span className="text-[11px] text-muted-foreground">Wydział VIII Gospodarczy KRS</span>
                 </div>
                 <h2 className="mt-1 text-lg font-bold text-primary">
-                  Wniosek o rejestrację podmiotu w rejestrze przedsiębiorców
+                  Wniosek o rejestrację spółki / podmiotu w rejestrze KRS
                 </h2>
                 <p className="font-sans text-xs text-muted-foreground">
-                  Sąd Rejonowy Poznań – Stare Miasto w Poznaniu · VIII Wydział Gospodarczy KRS
+                  Sąd Rejonowy Poznań – Stare Miasto w Poznaniu
                 </p>
               </div>
 
               <div className="mt-6 space-y-6 font-sans text-xs">
-                {/* CZĘŚĆ I: DANE WNIOSKODAWCY */}
+                {/* DANE WNIOSKODAWCY */}
                 <div className="border border-border p-4 bg-muted/10">
                   <h3 className="font-serif text-sm font-bold text-primary border-b border-border pb-1">
-                    Część I: Dane wnioskodawcy / osoby upoważnionej
+                    1. Dane wnioskodawcy
                   </h3>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
                     <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Imię i nazwisko wnioskodawcy:</label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Imię i nazwisko:</label>
                       <input
                         type="text"
                         required
@@ -755,22 +665,11 @@ function KrsStrona() {
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Adres zamieszkania / do doręczeń:</label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Telefon kontaktowy:</label>
                       <input
                         type="text"
                         required
-                        placeholder="np. ul. Półwiejska 10/2, 61-851 Poznań"
-                        value={wAdresWnioskodawcy}
-                        onChange={(e) => setWAdresWnioskodawcy(e.target.value)}
-                        className="w-full border border-border bg-background px-3 py-1.5"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Telefon lub e-mail do kontaktu:</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="np. jan.kowalski@poczta.pl / tel. 601 234 567"
+                        placeholder="np. 555-123-456"
                         value={wKontakt}
                         onChange={(e) => setWKontakt(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5"
@@ -779,20 +678,20 @@ function KrsStrona() {
                   </div>
                 </div>
 
-                {/* CZĘŚĆ II: DANE SPÓŁKI */}
+                {/* DANE SPÓŁKI */}
                 <div className="border border-border p-4">
                   <h3 className="font-serif text-sm font-bold text-primary border-b border-border pb-1">
-                    Część II: Oznaczenie nowo zawiązywanej spółki
+                    2. Oznaczenie spółki i siedziba
                   </h3>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2">
                       <label className="mb-1 block font-bold uppercase text-muted-foreground">
-                        Firma (nazwa) spółki ze wskazaniem formy prawnej:
+                        Firma (pełna nazwa spółki):
                       </label>
                       <input
                         type="text"
                         required
-                        placeholder="np. WIELKOPOLSKA KOMPANIA LOGISTYCZNA SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ"
+                        placeholder="np. WIELKOPOLSKA KOMPANIA LOGISTYCZNA SP. Z O.O."
                         value={wNazwa}
                         onChange={(e) => setWNazwa(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5 font-bold uppercase"
@@ -809,24 +708,26 @@ function KrsStrona() {
                         <option value="SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ">Spółka z o.o.</option>
                         <option value="SPÓŁKA AKCYJNA">Spółka Akcyjna (S.A.)</option>
                         <option value="PROSTA SPÓŁKA AKCYJNA">Prosta Spółka Akcyjna (P.S.A.)</option>
-                        <option value="SPÓŁKA KOMANDYTOWA">Spółka Komandytowa (Sp.k.)</option>
                         <option value="SPÓŁKA JAWNA">Spółka Jawna (Sp.j.)</option>
+                        <option value="STOWARZYSZENIE">Stowarzyszenie</option>
+                        <option value="FUNDACJA">Fundacja</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Adres poczty elektronicznej spółki:</label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Miejscowość:</label>
                       <input
-                        type="email"
-                        placeholder="np. zarzad@spolka.poznan.pl"
-                        value={wEmailSpolki}
-                        onChange={(e) => setWEmailSpolki(e.target.value)}
-                        className="w-full border border-border bg-background px-3 py-1.5"
+                        type="text"
+                        required
+                        placeholder="np. Poznań"
+                        value={wMiejscowosc}
+                        onChange={(e) => setWMiejscowosc(e.target.value)}
+                        className="w-full border border-border bg-background px-3 py-1.5 font-bold"
                       />
                     </div>
 
-                    <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Ulica, nr domu i lokalu w Poznaniu:</label>
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Ulica i numer lokalu:</label>
                       <input
                         type="text"
                         required
@@ -836,62 +737,21 @@ function KrsStrona() {
                         className="w-full border border-border bg-background px-3 py-1.5"
                       />
                     </div>
-
-                    <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Kod pocztowy i miejscowość:</label>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          required
-                          value={wKod}
-                          onChange={(e) => setWKod(e.target.value)}
-                          className="w-28 border border-border bg-background px-3 py-1.5 font-mono"
-                        />
-                        <input
-                          type="text"
-                          disabled
-                          value="Poznań"
-                          className="flex-1 border border-border bg-muted px-3 py-1.5 text-muted-foreground font-bold"
-                        />
-                      </div>
-                    </div>
                   </div>
                 </div>
 
-                {/* CZĘŚĆ III: UMOWA SPÓŁKI I KAPITAŁ */}
+                {/* KAPITAŁ, ZARZĄD I REPREZENTACJA */}
                 <div className="border border-border p-4">
                   <h3 className="font-serif text-sm font-bold text-primary border-b border-border pb-1">
-                    Część III: Umowa spółki oraz kapitał zakładowy
+                    3. Kapitał zakładowy i Zarząd
                   </h3>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+                  <div className="mt-3 space-y-3">
                     <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Data aktu notarialnego:</label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Wysokość kapitału zakładowego (PLN):</label>
                       <input
                         type="text"
                         required
-                        placeholder="np. 15 marca 2026 r."
-                        value={wDataAktu}
-                        onChange={(e) => setWDataAktu(e.target.value)}
-                        className="w-full border border-border bg-background px-3 py-1.5"
-                      />
-                    </div>
-
-                    <div className="md:col-span-2">
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Notariusz i numer Repertorium A:</label>
-                      <input
-                        type="text"
-                        required
-                        value={wNotariusz}
-                        onChange={(e) => setWNotariusz(e.target.value)}
-                        className="w-full border border-border bg-background px-3 py-1.5"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Wysokość kapitału zakładowego:</label>
-                      <input
-                        type="text"
-                        required
+                        placeholder="np. 50 000,00"
                         value={wKapital}
                         onChange={(e) => setWKapital(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5 font-bold"
@@ -899,75 +759,49 @@ function KrsStrona() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Łączna liczba udziałów:</label>
-                      <input
-                        type="text"
-                        required
-                        value={wLiczbaUdzialow}
-                        onChange={(e) => setWLiczbaUdzialow(e.target.value)}
-                        className="w-full border border-border bg-background px-3 py-1.5"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Wartość nominalna 1 udziału:</label>
-                      <input
-                        type="text"
-                        required
-                        value={wWartoscUdzialu}
-                        onChange={(e) => setWWartoscUdzialu(e.target.value)}
-                        className="w-full border border-border bg-background px-3 py-1.5"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* CZĘŚĆ IV: ZARZĄD I REPREZENTACJA */}
-                <div className="border border-border p-4">
-                  <h3 className="font-serif text-sm font-bold text-primary border-b border-border pb-1">
-                    Część IV: Organ reprezentacji (Zarząd) i sposób składania oświadczeń
-                  </h3>
-                  <div className="mt-3 space-y-3">
-                    <div>
                       <label className="mb-1 block font-bold uppercase text-muted-foreground">
-                        Sposób reprezentacji spółki (reguła z umowy spółki):
-                      </label>
-                      <textarea
-                        required
-                        rows={2}
-                        value={wReprezentacjaRegula}
-                        onChange={(e) => setWReprezentacjaRegula(e.target.value)}
-                        className="w-full border border-border bg-background p-2"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">
-                        Osoby wchodzące w skład Zarządu (Imię, nazwisko, PESEL, funkcja):
+                        Skład Zarządu (Imię, nazwisko, PESEL, pełniona funkcja):
                       </label>
                       <input
                         type="text"
                         required
-                        placeholder="np. Piotr Wiśniewski (PESEL: 85041209123) – Prezes Zarządu, Anna Nowak (PESEL: 91021408122) – Wiceprezes Zarządu"
+                        placeholder="np. Jan Kowalski (PESEL: 85041209123) – Prezes Zarządu, Anna Nowak – Wiceprezes"
                         value={wSkladZarzadu}
                         onChange={(e) => setWSkladZarzadu(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5"
                       />
                     </div>
-                  </div>
-                </div>
 
-                {/* CZĘŚĆ V: KODY PKD */}
-                <div className="border border-border p-4">
-                  <h3 className="font-serif text-sm font-bold text-primary border-b border-border pb-1">
-                    Część V: Przedmiot działalności wg Polskiej Klasyfikacji Działalności (PKD)
-                  </h3>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Przeważający kod PKD:</label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">
+                        Sposób reprezentacji spółki (kto podpisuje umowy):
+                      </label>
                       <input
                         type="text"
                         required
+                        placeholder="np. Do składania oświadczeń w imieniu spółki uprawniony jest każdy członek zarządu samodzielnie."
+                        value={wReprezentacjaRegula}
+                        onChange={(e) => setWReprezentacjaRegula(e.target.value)}
+                        className="w-full border border-border bg-background px-3 py-1.5"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* KODY PKD (PUSTE DO WPISANIA OD ZERA) */}
+                <div className="border border-border p-4">
+                  <h3 className="font-serif text-sm font-bold text-primary border-b border-border pb-1">
+                    4. Przedmiot działalności gospodarczej (Kody PKD)
+                  </h3>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">
+                        Przeważający kod PKD (główna działalność):
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="np. 49.41.Z - Transport drogowy towarów"
                         value={wPkdGlowny}
                         onChange={(e) => setWPkdGlowny(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5 font-bold"
@@ -975,26 +809,18 @@ function KrsStrona() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Pozostałe kody PKD:</label>
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">
+                        Pozostałe kody PKD (dodatkowe działalności):
+                      </label>
                       <input
                         type="text"
-                        required
+                        placeholder="np. 46.90.Z - Sprzedaż hurtowa, 52.10.B - Magazynowanie towarów"
                         value={wPkdDodatkowy}
                         onChange={(e) => setWPkdDodatkowy(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5"
                       />
                     </div>
                   </div>
-                </div>
-
-                {/* CZĘŚĆ VI: OPŁATY I OŚWIADCZENIA */}
-                <div className="border border-border bg-muted/20 p-4 text-[11px] leading-relaxed text-muted-foreground">
-                  <div className="font-bold text-foreground">Oświadczenie wnioskodawcy:</div>
-                  <ul className="mt-1 list-disc pl-4 space-y-1">
-                    <li>Oświadczam, że kapitał zakładowy spółki został wniesiony w całości przez wspólników.</li>
-                    <li>Do wniosku dołączono listę wspólników oraz zgodę członków zarządu na powołanie.</li>
-                    <li>Uiszczono należną opłatę sądową w wysokości <b>500,00 zł</b> oraz opłatę za ogłoszenie w Monitorze Sądowym i Gospodarczym w wysokości <b>100,00 zł</b>.</li>
-                  </ul>
                 </div>
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
@@ -1009,7 +835,7 @@ function KrsStrona() {
                     type="submit"
                     className="inline-flex items-center gap-2 bg-primary px-6 py-2.5 font-bold uppercase text-primary-foreground hover:bg-primary/90"
                   >
-                    <Send className="h-4 w-4" /> Złóż wniosek KRS-W3 do Sądu Rejestrowego
+                    <Send className="h-4 w-4" /> Złóż wniosek KRS-W3 do Sądu
                   </button>
                 </div>
               </div>
