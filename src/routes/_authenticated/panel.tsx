@@ -12,6 +12,9 @@ import {
   FileText,
   Mail,
   Building2,
+  Clock,
+  XCircle,
+  Check,
 } from "lucide-react";
 import { useNoweZapytania } from "@/lib/zapytania-licznik";
 import { PageShell } from "@/components/court/PageShell";
@@ -83,6 +86,23 @@ export interface PodmiotKRSItem {
   status: "AKTYWNY" | "W LIKWIDACJI" | "WYKREŚLONY";
 }
 
+export interface WniosekKRSItem {
+  id: string;
+  sygnatura: string;
+  dataWplywu: string;
+  nazwa: string;
+  formaPrawna: string;
+  adres: string;
+  kapital: string;
+  zarzad: string;
+  wnioskodawca: string;
+  kontakt: string;
+  oplataSadowa: string;
+  status: "OCZEKUJE NA ROZPOZNANIE" | "WPISANY DO KRS" | "ZWROT WNIOSKU";
+  krsNadany?: string;
+  uzasadnienieDecyzji?: string;
+}
+
 function Panel() {
   const { profil, user, role, isAdmin, isPracownik, loading } = useAuth();
   const wyloguj = useWyloguj();
@@ -117,8 +137,9 @@ function Panel() {
   const [orzSentencja, setOrzSentencja] = useState("");
   const [orzUzasadnienie, setOrzUzasadnienie] = useState("");
 
-  // KRS
+  // KRS - Zarejestrowane podmioty i wnioski
   const [krsLista, setKrsLista] = useState<PodmiotKRSItem[]>([]);
+  const [krsWnioski, setKrsWnioski] = useState<WniosekKRSItem[]>([]);
   const [krsNumer, setKrsNumer] = useState("");
   const [krsNazwa, setKrsNazwa] = useState("");
   const [krsForma, setKrsForma] = useState("Spółka z ograniczoną odpowiedzialnością");
@@ -143,6 +164,9 @@ function Panel() {
 
       const zapisaneKrs = localStorage.getItem("sad_krs");
       if (zapisaneKrs) setKrsLista(JSON.parse(zapisaneKrs));
+
+      const zapisaneWnioski = localStorage.getItem("sad_krs_wnioski");
+      if (zapisaneWnioski) setKrsWnioski(JSON.parse(zapisaneWnioski));
     } catch (e) {
       console.error(e);
     }
@@ -245,7 +269,7 @@ function Panel() {
     localStorage.setItem("sad_aktualnosci", JSON.stringify(lista));
   };
 
-  // Obsługa KRS
+  // Obsługa KRS - ręczne dodanie
   const handleDodajKRS = (e: React.FormEvent) => {
     e.preventDefault();
     const wygenerowanyNumer = "0000" + Math.floor(100000 + Math.random() * 900000).toString();
@@ -284,6 +308,75 @@ function Panel() {
     localStorage.setItem("sad_krs", JSON.stringify(lista));
   };
 
+  // Obsługa wniosków rejestracyjnych (Referendarz Sądowy)
+  const handleWpiszDoKRS = (wniosek: WniosekKRSItem) => {
+    const nowyKrs = "0000" + Math.floor(100000 + Math.random() * 900000).toString();
+    const nip = "77" + Math.floor(10000000 + Math.random() * 90000000).toString();
+    const regon = "38" + Math.floor(1000000 + Math.random() * 9000000).toString();
+
+    // 1. Zaktualizuj stan wniosku
+    const zaktualizowaneWnioski = krsWnioski.map((w) =>
+      w.id === wniosek.id
+        ? {
+            ...w,
+            status: "WPISANY DO KRS" as const,
+            krsNadany: nowyKrs,
+            uzasadnienieDecyzji: "Postanowieniem referendarza sądowego orzeczono o wpisie podmiotu do rejestru przedsiębiorców.",
+          }
+        : w
+    );
+    setKrsWnioski(zaktualizowaneWnioski);
+    localStorage.setItem("sad_krs_wnioski", JSON.stringify(zaktualizowaneWnioski));
+
+    // 2. Dodaj spółkę do bazy publicznej KRS
+    const nowaSpolka: PodmiotKRSItem = {
+      id: Date.now().toString(),
+      krs: nowyKrs,
+      nazwa: wniosek.nazwa,
+      formaPrawna: wniosek.formaPrawna,
+      nip,
+      regon,
+      adres: wniosek.adres,
+      kapital: wniosek.kapital,
+      zarzad: wniosek.zarzad,
+      dataRejestracji: new Date().toLocaleDateString("pl-PL"),
+      status: "AKTYWNY",
+    };
+    const nowaListaKRS = [nowaSpolka, ...krsLista];
+    setKrsLista(nowaListaKRS);
+    localStorage.setItem("sad_krs", JSON.stringify(nowaListaKRS));
+
+    setSukcesKomunikat(`Wydano postanowienie o rejestracji podmiotu ${wniosek.nazwa} (Numer KRS: ${nowyKrs})!`);
+  };
+
+  const handleZwrocWniosek = (wniosek: WniosekKRSItem) => {
+    const powod = prompt(
+      "Podaj powód zwrotu wniosku (braki formalne):",
+      "Brak uiszczenia opłaty sądowej oraz brak oświadczenia członków zarządu o wniesieniu wkładów na kapitał zakładowy."
+    );
+    if (!powod) return;
+
+    const zaktualizowaneWnioski = krsWnioski.map((w) =>
+      w.id === wniosek.id
+        ? {
+            ...w,
+            status: "ZWROT WNIOSKU" as const,
+            uzasadnienieDecyzji: powod,
+          }
+        : w
+    );
+    setKrsWnioski(zaktualizowaneWnioski);
+    localStorage.setItem("sad_krs_wnioski", JSON.stringify(zaktualizowaneWnioski));
+    setSukcesKomunikat(`Zarządzono zwrot wniosku ${wniosek.sygnatura} z powodu braków formalnych.`);
+  };
+
+  const handleUsunWniosekZKolejki = (id: string) => {
+    if (!confirm("Czy na pewno chcesz usunąć tę sprawę z ewidencji wpływających wniosków?")) return;
+    const lista = krsWnioski.filter((w) => w.id !== id);
+    setKrsWnioski(lista);
+    localStorage.setItem("sad_krs_wnioski", JSON.stringify(lista));
+  };
+
   if (loading) {
     return (
       <PageShell crumbs={["Panel pracownika"]} title="Panel pracownika">
@@ -305,6 +398,8 @@ function Panel() {
       </PageShell>
     );
   }
+
+  const oczekujaceWnioski = krsWnioski.filter((w) => w.status === "OCZEKUJE NA ROZPOZNANIE").length;
 
   return (
     <PageShell crumbs={["Panel pracownika"]} title="Panel pracownika">
@@ -349,7 +444,10 @@ function Panel() {
           </Link>
         )}
         <Link to="/krs" className={KAFEL}>
-          <Building2 className="h-7 w-7" /> Wyszukiwarka KRS
+          <Building2 className="h-7 w-7" /> Portal KRS (Wyszukiwarka i Wnioski)
+          {oczekujaceWnioski > 0 && (
+            <span className="ml-auto bg-amber-600 px-2 py-0.5 text-xs font-bold text-white">{oczekujaceWnioski} do rozpoznania</span>
+          )}
         </Link>
         <Link to="/orzecznictwo" className={KAFEL}>
           <FileText className="h-7 w-7" /> Przejdź do Portalu Orzeczeń
@@ -397,6 +495,11 @@ function Panel() {
           }`}
         >
           Krajowy Rejestr Sądowy (KRS)
+          {oczekujaceWnioski > 0 && (
+            <span className="ml-2 rounded-full bg-amber-600 px-1.5 py-0.2 text-[10px] text-white">
+              {oczekujaceWnioski}
+            </span>
+          )}
         </button>
         <button
           onClick={() => {
@@ -593,9 +696,122 @@ function Panel() {
       {/* ZARZĄDZANIE KRS */}
       {aktywnaZakladka === "krs" && (
         <div className="space-y-6">
+          {/* SEKCJA 1: WPŁYWAJĄCE WNIOSKI REJESTRACYJNE (REFERENDARZ KRS) */}
+          <div className="border border-border bg-surface p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <div>
+                <h3 className="font-serif text-base font-bold text-primary">
+                  Wpływające wnioski o rejestrację spółek i podmiotów (VIII Ns-Rej.KRS)
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Elektroniczne wnioski złożone przez obywateli wymagające rozstrzygnięcia referendarza sądowego.
+                </p>
+              </div>
+              <span className="rounded bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
+                Wpływ: {krsWnioski.length}
+              </span>
+            </div>
+
+            {krsWnioski.length === 0 ? (
+              <p className="border border-border bg-background p-4 text-xs text-muted-foreground">
+                Brak oczekujących wniosków rejestracyjnych w kolejce sądu.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {krsWnioski.map((w) => (
+                  <div key={w.id} className="border border-border bg-background p-4 text-xs shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-primary">{w.sygnatura}</span>
+                        <span className="text-muted-foreground">· Wpływ: {w.dataWplywu}</span>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 font-bold ${
+                          w.status === "OCZEKUJE NA ROZPOZNANIE"
+                            ? "bg-amber-100 text-amber-900"
+                            : w.status === "WPISANY DO KRS"
+                            ? "bg-green-100 text-green-900"
+                            : "bg-red-100 text-red-900"
+                        }`}
+                      >
+                        {w.status}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      <div>
+                        <span className="font-semibold text-muted-foreground">Firma podmiotu:</span>{" "}
+                        <span className="font-bold">{w.nazwa}</span>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-muted-foreground">Forma prawna:</span> {w.formaPrawna}
+                      </div>
+                      <div>
+                        <span className="font-semibold text-muted-foreground">Siedziba i adres:</span> {w.adres}
+                      </div>
+                      <div>
+                        <span className="font-semibold text-muted-foreground">Kapitał zakładowy:</span> {w.kapital}
+                      </div>
+                      <div className="sm:col-span-2">
+                        <span className="font-semibold text-muted-foreground">Reprezentacja / Zarząd:</span> {w.zarzad}
+                      </div>
+                      <div className="sm:col-span-2">
+                        <span className="font-semibold text-muted-foreground">Wnioskodawca:</span> {w.wnioskodawca} ({w.kontakt})
+                      </div>
+                      <div className="sm:col-span-2">
+                        <span className="font-semibold text-muted-foreground">Opłata sądowa:</span> {w.oplataSadowa}
+                      </div>
+                      {w.uzasadnienieDecyzji && (
+                        <div className="sm:col-span-2 rounded border border-border bg-muted/40 p-2 italic text-muted-foreground">
+                          <b>Rozstrzygnięcie sądu:</b> {w.uzasadnienieDecyzji}
+                          {w.krsNadany && (
+                            <span className="ml-2 font-mono font-bold text-primary">
+                              (Nadany KRS: {w.krsNadany})
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                      {w.status === "OCZEKUJE NA ROZPOZNANIE" ? (
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            onClick={() => handleWpiszDoKRS(w)}
+                            className="inline-flex items-center gap-1.5 bg-green-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-800"
+                          >
+                            <Check className="h-3.5 w-3.5" /> Postanowienie o wpisie do KRS
+                          </button>
+                          <button
+                            onClick={() => handleZwrocWniosek(w)}
+                            className="inline-flex items-center gap-1.5 border border-red-600 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50"
+                          >
+                            <XCircle className="h-3.5 w-3.5" /> Zarządzenie o zwrocie wniosku (braki)
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] italic text-muted-foreground">
+                          Sprawa zakończona orzeczeniem referendarza sądowego.
+                        </span>
+                      )}
+
+                      <button
+                        onClick={() => handleUsunWniosekZKolejki(w.id)}
+                        className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Usuń z ewidencji
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* SEKCJA 2: RĘCZNY FORMULARZ WPISU DO KRS */}
           <form onSubmit={handleDodajKRS} className="border border-border bg-surface p-4">
             <h3 className="mb-4 font-serif text-base font-bold text-primary">
-              Wpis nowego podmiotu do Krajowego Rejestru Sądowego (KRS)
+              Bezpośredni wpis podmiotu do rejestru przedsiębiorców (pominięcie kolejki)
             </h3>
             <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
               <div className="sm:col-span-2">
@@ -707,9 +923,10 @@ function Panel() {
             </button>
           </form>
 
+          {/* SEKCJA 3: TABELA ZAREJESTROWANYCH PODMIOTÓW */}
           <div className="border border-border bg-surface p-4">
             <h3 className="mb-3 font-serif text-base font-bold text-primary">
-              Wykaz zarejestrowanych podmiotów ({krsLista.length})
+              Wykaz zarejestrowanych podmiotów w KRS ({krsLista.length})
             </h3>
             {krsLista.length === 0 ? (
               <p className="text-xs text-muted-foreground">Brak zarejestrowanych podmiotów w KRS.</p>
