@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   FileText,
   Mail,
+  Building2,
 } from "lucide-react";
 import { useNoweZapytania } from "@/lib/zapytania-licznik";
 import { PageShell } from "@/components/court/PageShell";
@@ -63,9 +64,23 @@ export interface OrzeczenieItem {
   status_prawomocnosci?: string;
   sedzia: string;
   tytul: string;
-  sentencja: string;     // RUBRYKA 1
-  uzasadnienie: string;  // RUBRYKA 2
+  sentencja: string;     // RUBRYKA 1: Wyrok / Sentencja
+  uzasadnienie: string;  // RUBRYKA 2: Uzasadnienie
   teza?: string;
+}
+
+export interface PodmiotKRSItem {
+  id: string;
+  krs: string;
+  nazwa: string;
+  formaPrawna: string;
+  nip: string;
+  regon: string;
+  adres: string;
+  kapital: string;
+  zarzad: string;
+  dataRejestracji: string;
+  status: "AKTYWNY" | "W LIKWIDACJI" | "WYKREŚLONY";
 }
 
 function Panel() {
@@ -73,7 +88,7 @@ function Panel() {
   const wyloguj = useWyloguj();
   const noweZapytania = useNoweZapytania();
 
-  const [aktywnaZakladka, setAktywnaZakladka] = useState<"orzecznictwo" | "wokanda" | "aktualnosci">("orzecznictwo");
+  const [aktywnaZakladka, setAktywnaZakladka] = useState<"orzecznictwo" | "wokanda" | "aktualnosci" | "krs">("orzecznictwo");
 
   // Wokanda
   const [wokandy, setWokandy] = useState<WokandaItem[]>([]);
@@ -91,7 +106,7 @@ function Panel() {
   const [kategoria, setKategoria] = useState("Komunikat");
   const [skrot, setSkrot] = useState("");
 
-  // Orzecznictwo z osobnymi rubrykami:
+  // Orzecznictwo z osobnymi rubrykami
   const [orzeczenia, setOrzeczenia] = useState<OrzeczenieItem[]>([]);
   const [orzSygnatura, setOrzSygnatura] = useState("");
   const [orzData, setOrzData] = useState("");
@@ -99,8 +114,19 @@ function Panel() {
   const [orzRodzaj, setOrzRodzaj] = useState<"Wyrok" | "Postanowienie">("Wyrok");
   const [orzSedzia, setOrzSedzia] = useState("");
   const [orzTytul, setOrzTytul] = useState("");
-  const [orzSentencja, setOrzSentencja] = useState("");       // Osobna rubryka na wyrok
-  const [orzUzasadnienie, setOrzUzasadnienie] = useState(""); // Osobna rubryka na uzasadnienie
+  const [orzSentencja, setOrzSentencja] = useState("");
+  const [orzUzasadnienie, setOrzUzasadnienie] = useState("");
+
+  // KRS
+  const [krsLista, setKrsLista] = useState<PodmiotKRSItem[]>([]);
+  const [krsNumer, setKrsNumer] = useState("");
+  const [krsNazwa, setKrsNazwa] = useState("");
+  const [krsForma, setKrsForma] = useState("Spółka z ograniczoną odpowiedzialnością");
+  const [krsNip, setKrsNip] = useState("");
+  const [krsRegon, setKrsRegon] = useState("");
+  const [krsAdres, setKrsAdres] = useState("");
+  const [krsKapital, setKrsKapital] = useState("50 000,00 PLN");
+  const [krsZarzad, setKrsZarzad] = useState("");
 
   const [sukcesKomunikat, setSukcesKomunikat] = useState<string | null>(null);
 
@@ -114,49 +140,51 @@ function Panel() {
 
       const zapisaneOrzeczenia = localStorage.getItem("sad_orzeczenia");
       if (zapisaneOrzeczenia) setOrzeczenia(JSON.parse(zapisaneOrzeczenia));
+
+      const zapisaneKrs = localStorage.getItem("sad_krs");
+      if (zapisaneKrs) setKrsLista(JSON.parse(zapisaneKrs));
     } catch (e) {
       console.error(e);
     }
   }, []);
 
-  // Dodawanie orzeczenia
+  // Obsługa orzecznictwa
   const handleDodajOrzeczenie = (e: React.FormEvent) => {
     e.preventDefault();
     const nowe: OrzeczenieItem = {
       id: Date.now().toString(),
-      sygnatura: orzSygnatura,
-      data_orzeczenia: orzData,
+      sygnatura: orzSygnatura.trim(),
+      data_orzeczenia: orzData.trim(),
       wydzial: orzWydzial,
       rodzaj: orzRodzaj,
-      sedzia: orzSedzia,
-      tytul: orzTytul,
-      sentencja: orzSentencja,
-      uzasadnienie: orzUzasadnienie,
-      teza: orzSentencja, // kompatybilność wsteczna
+      status_prawomocnosci: "PRAWOMOCNE",
+      sedzia: orzSedzia.trim(),
+      tytul: orzTytul.trim(),
+      sentencja: orzSentencja.trim(),
+      uzasadnienie: orzUzasadnienie.trim(),
     };
 
     const lista = [nowe, ...orzeczenia];
     setOrzeczenia(lista);
     localStorage.setItem("sad_orzeczenia", JSON.stringify(lista));
 
-    setSukcesKomunikat("Pomyślnie dodano orzeczenie z wyrokiem i uzasadnieniem!");
     setOrzSygnatura("");
     setOrzData("");
     setOrzSedzia("");
     setOrzTytul("");
     setOrzSentencja("");
     setOrzUzasadnienie("");
-    setTimeout(() => setSukcesKomunikat(null), 4000);
+    setSukcesKomunikat("Orzeczenie zostało pomyślnie opublikowane w Portalu Orzeczeń.");
   };
 
   const handleUsunOrzeczenie = (id: string) => {
-    if (!confirm("Czy na pewno chcesz usunąć to orzeczenie z bazy?")) return;
+    if (!confirm("Czy na pewno chcesz usunąć to orzeczenie?")) return;
     const lista = orzeczenia.filter((o) => o.id !== id);
     setOrzeczenia(lista);
     localStorage.setItem("sad_orzeczenia", JSON.stringify(lista));
   };
 
-  // Wokanda
+  // Obsługa wokandy
   const handleDodajWokande = (e: React.FormEvent) => {
     e.preventDefault();
     const nowa: WokandaItem = {
@@ -169,17 +197,18 @@ function Panel() {
       przewodniczacy: sedzia,
       rodzaj_sprawy: rodzajSprawy,
     };
+
     const lista = [nowa, ...wokandy];
     setWokandy(lista);
     localStorage.setItem("sad_wokanda", JSON.stringify(lista));
-    setSukcesKomunikat("Pomyślnie dodano sprawę do wokandy!");
+
     setSygnatura("");
     setDataSprawy("");
     setGodzina("");
     setSala("");
     setSedzia("");
     setRodzajSprawy("");
-    setTimeout(() => setSukcesKomunikat(null), 4000);
+    setSukcesKomunikat("Sprawa została pomyślnie dodana do wokandy.");
   };
 
   const handleUsunWokande = (id: string) => {
@@ -189,23 +218,24 @@ function Panel() {
     localStorage.setItem("sad_wokanda", JSON.stringify(lista));
   };
 
-  // Aktualności
+  // Obsługa ogłoszeń
   const handleDodajAktualnosc = (e: React.FormEvent) => {
     e.preventDefault();
-    const nowy: AktualnoscItem = {
+    const nowa: AktualnoscItem = {
       id: Date.now().toString(),
       tytul,
+      data: new Date().toLocaleDateString("pl-PL"),
       kategoria,
       skrot,
-      data: new Date().toISOString().slice(0, 10),
     };
-    const lista = [nowy, ...aktualnosci];
+
+    const lista = [nowa, ...aktualnosci];
     setAktualnosci(lista);
     localStorage.setItem("sad_aktualnosci", JSON.stringify(lista));
-    setSukcesKomunikat("Pomyślnie opublikowano ogłoszenie!");
+
     setTytul("");
     setSkrot("");
-    setTimeout(() => setSukcesKomunikat(null), 4000);
+    setSukcesKomunikat("Ogłoszenie zostało pomyślnie opublikowane.");
   };
 
   const handleUsunAktualnosc = (id: string) => {
@@ -213,6 +243,45 @@ function Panel() {
     const lista = aktualnosci.filter((a) => a.id !== id);
     setAktualnosci(lista);
     localStorage.setItem("sad_aktualnosci", JSON.stringify(lista));
+  };
+
+  // Obsługa KRS
+  const handleDodajKRS = (e: React.FormEvent) => {
+    e.preventDefault();
+    const wygenerowanyNumer = "0000" + Math.floor(100000 + Math.random() * 900000).toString();
+    const nowyPodmiot: PodmiotKRSItem = {
+      id: Date.now().toString(),
+      krs: krsNumer.trim() || wygenerowanyNumer,
+      nazwa: krsNazwa.trim().toUpperCase(),
+      formaPrawna: krsForma,
+      nip: krsNip.trim(),
+      regon: krsRegon.trim(),
+      adres: krsAdres.trim(),
+      kapital: krsKapital.trim() || "50 000,00 PLN",
+      zarzad: krsZarzad.trim(),
+      dataRejestracji: new Date().toLocaleDateString("pl-PL"),
+      status: "AKTYWNY",
+    };
+
+    const lista = [nowyPodmiot, ...krsLista];
+    setKrsLista(lista);
+    localStorage.setItem("sad_krs", JSON.stringify(lista));
+
+    setKrsNumer("");
+    setKrsNazwa("");
+    setKrsNip("");
+    setKrsRegon("");
+    setKrsAdres("");
+    setKrsKapital("50 000,00 PLN");
+    setKrsZarzad("");
+    setSukcesKomunikat("Podmiot został pomyślnie zarejestrowany w Krajowym Rejestrze Sądowym!");
+  };
+
+  const handleUsunKRS = (id: string) => {
+    if (!confirm("Czy na pewno chcesz wykreślić ten podmiot z rejestru KRS?")) return;
+    const lista = krsLista.filter((item) => item.id !== id);
+    setKrsLista(lista);
+    localStorage.setItem("sad_krs", JSON.stringify(lista));
   };
 
   if (loading) {
@@ -266,7 +335,8 @@ function Panel() {
           Kliknij, aby odczytać.
         </Link>
       )}
-      <div className="mb-8 grid gap-3 sm:grid-cols-2">
+
+      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Link to="/korespondencja" className={KAFEL}>
           <Mail className="h-7 w-7" /> Korespondencja z obywatelami
           {noweZapytania > 0 && (
@@ -278,6 +348,9 @@ function Panel() {
             <ShieldCheck className="h-7 w-7" /> Panel administratora – konta
           </Link>
         )}
+        <Link to="/krs" className={KAFEL}>
+          <Building2 className="h-7 w-7" /> Wyszukiwarka KRS
+        </Link>
         <Link to="/orzecznictwo" className={KAFEL}>
           <FileText className="h-7 w-7" /> Przejdź do Portalu Orzeczeń
         </Link>
@@ -298,7 +371,7 @@ function Panel() {
       )}
 
       {/* Zakładki */}
-      <div className="mb-6 flex border-b border-border">
+      <div className="mb-6 flex flex-wrap border-b border-border">
         <button
           onClick={() => {
             setAktywnaZakladka("orzecznictwo");
@@ -311,6 +384,19 @@ function Panel() {
           }`}
         >
           Zarządzanie orzecznictwem
+        </button>
+        <button
+          onClick={() => {
+            setAktywnaZakladka("krs");
+            setSukcesKomunikat(null);
+          }}
+          className={`px-4 py-2 font-serif text-sm font-bold transition-colors ${
+            aktywnaZakladka === "krs"
+              ? "border-b-2 border-primary bg-surface text-primary"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          Krajowy Rejestr Sądowy (KRS)
         </button>
         <button
           onClick={() => {
@@ -410,50 +496,43 @@ function Panel() {
               </div>
 
               <div className="sm:col-span-2 md:col-span-3">
-                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Przedmiot / Tytuł sprawy</label>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Tytuł / Przedmiot orzeczenia</label>
                 <input
                   type="text"
                   required
-                  placeholder="np. o rozwiązanie umowy użytkowania wieczystego i wydanie nieruchomości"
+                  placeholder="np. o zapłatę i odszkodowanie przeciwko Miastu Poznań"
                   value={orzTytul}
                   onChange={(e) => setOrzTytul(e.target.value)}
                   className="w-full border border-border bg-background px-3 py-1.5 text-sm"
                 />
               </div>
 
-              {/* RUBRYKA 1: WYROK / ROZSTRZYGNIĘCIE */}
-              <div className="sm:col-span-2 md:col-span-3 border-t border-border pt-3">
+              {/* RUBRYKA 1: WYROK / SENTENCJA */}
+              <div className="sm:col-span-2 md:col-span-3">
                 <label className="mb-1 block text-xs font-bold uppercase text-primary">
-                  Rubryka 1: Treść wyroku / postanowienia (Sentencja) *
+                  1. Sentencja orzeczenia (treść rozstrzygnięcia / wyrok):
                 </label>
-                <p className="mb-1 text-[11px] text-muted-foreground">
-                  Tutaj wpisujesz co orzeka sąd (np. 1. rozwiązuje umowę..., 2. nakazuje wydanie..., 3. zasądza koszty...)
-                </p>
                 <textarea
                   required
                   rows={4}
-                  placeholder="np. rozwiązuje stosunek prawny użytkowania wieczystego działki gruntu stanowiącej własność Skarbu Państwa..."
+                  placeholder="Wpisz treść rozstrzygnięcia, np.:&#10;1. Zasądza od pozwanego na rzecz powoda kwotę 25 000 zł...&#10;2. Oddala powództwo w pozostałym zakresie..."
                   value={orzSentencja}
                   onChange={(e) => setOrzSentencja(e.target.value)}
-                  className="w-full border border-border bg-background p-3 font-serif text-sm italic leading-relaxed"
+                  className="w-full border border-border bg-background p-2.5 font-serif text-sm"
                 />
               </div>
 
               {/* RUBRYKA 2: UZASADNIENIE */}
-              <div className="sm:col-span-2 md:col-span-3 border-t border-border pt-3">
+              <div className="sm:col-span-2 md:col-span-3">
                 <label className="mb-1 block text-xs font-bold uppercase text-primary">
-                  Rubryka 2: Uzasadnienie wyroku / postanowienia *
+                  2. Uzasadnienie orzeczenia:
                 </label>
-                <p className="mb-1 text-[11px] text-muted-foreground">
-                  Tutaj wpisujesz pełne motywy rozstrzygnięcia, stan faktyczny i artykuły prawne.
-                </p>
                 <textarea
-                  required
-                  rows={7}
-                  placeholder="np. Pozwem z dnia 17 marca 2025 roku powód Skarb Państwa wniósł o...&#10;&#10;W uzasadnieniu pozwu podniesiono, że... Zgodnie z art. 240 k.c. umowa..."
+                  rows={6}
+                  placeholder="Wpisz pełne uzasadnienie faktyczne i prawne wyroku lub postanowienia..."
                   value={orzUzasadnienie}
                   onChange={(e) => setOrzUzasadnienie(e.target.value)}
-                  className="w-full border border-border bg-background p-3 font-serif text-sm italic leading-relaxed"
+                  className="w-full border border-border bg-background p-2.5 font-serif text-sm"
                 />
               </div>
             </div>
@@ -462,17 +541,16 @@ function Panel() {
               type="submit"
               className="mt-4 inline-flex items-center gap-2 bg-primary px-4 py-2 text-xs font-bold uppercase text-primary-foreground hover:bg-primary/90"
             >
-              <Plus className="h-4 w-4" /> Opublikuj orzeczenie
+              <Plus className="h-4 w-4" /> Opublikuj orzeczenie w Portalu Orzeczeń
             </button>
           </form>
 
-          {/* Tabela orzeczeń */}
           <div className="border border-border bg-surface p-4">
             <h3 className="mb-3 font-serif text-base font-bold text-primary">
-              Wprowadzone orzeczenia ({orzeczenia.length})
+              Baza opublikowanych orzeczeń ({orzeczenia.length})
             </h3>
             {orzeczenia.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Brak wprowadzonych orzeczeń w bazie sądu.</p>
+              <p className="text-xs text-muted-foreground">Brak wprowadzonych orzeczeń w bazie.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -482,24 +560,186 @@ function Panel() {
                       <th className="p-2">Data</th>
                       <th className="p-2">Rodzaj</th>
                       <th className="p-2">Wydział</th>
-                      <th className="p-2">Sędzia</th>
+                      <th className="p-2">Przedmiot</th>
                       <th className="p-2 text-right">Akcja</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {orzeczenia.map((o) => (
                       <tr key={o.id} className="hover:bg-muted/20">
-                        <td className="p-2 font-mono font-bold">{o.sygnatura}</td>
+                        <td className="p-2 font-bold text-primary">{o.sygnatura}</td>
                         <td className="p-2">{o.data_orzeczenia}</td>
-                        <td className="p-2">{o.rodzaj}</td>
+                        <td className="p-2 font-semibold">{o.rodzaj}</td>
                         <td className="p-2">{o.wydzial}</td>
-                        <td className="p-2">{o.sedzia}</td>
+                        <td className="p-2 max-w-xs truncate">{o.tytul}</td>
                         <td className="p-2 text-right">
                           <button
                             onClick={() => handleUsunOrzeczenie(o.id)}
-                            className="inline-flex items-center gap-1 text-red-600 hover:underline"
+                            className="inline-flex items-center gap-1 text-red-600 hover:underline font-bold"
                           >
                             <Trash2 className="h-3.5 w-3.5" /> Usuń
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ZARZĄDZANIE KRS */}
+      {aktywnaZakladka === "krs" && (
+        <div className="space-y-6">
+          <form onSubmit={handleDodajKRS} className="border border-border bg-surface p-4">
+            <h3 className="mb-4 font-serif text-base font-bold text-primary">
+              Wpis nowego podmiotu do Krajowego Rejestru Sądowego (KRS)
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Firma / Pełna nazwa podmiotu</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="np. WIELKOPOLSKA SPEDYCJA SP. Z O.O."
+                  value={krsNazwa}
+                  onChange={(e) => setKrsNazwa(e.target.value)}
+                  className="w-full border border-border bg-background px-3 py-1.5 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Forma prawna</label>
+                <select
+                  value={krsForma}
+                  onChange={(e) => setKrsForma(e.target.value)}
+                  className="w-full border border-border bg-background px-3 py-1.5 text-sm"
+                >
+                  <option value="Spółka z ograniczoną odpowiedzialnością">Spółka z o.o.</option>
+                  <option value="Spółka Akcyjna">Spółka Akcyjna (S.A.)</option>
+                  <option value="Spółka Jawna">Spółka Jawna (Sp.j.)</option>
+                  <option value="Spółka Komandytowa">Spółka Komandytowa (Sp.k.)</option>
+                  <option value="Fundacja">Fundacja</option>
+                  <option value="Stowarzyszenie">Stowarzyszenie</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Numer KRS (opcjonalnie)</label>
+                <input
+                  type="text"
+                  placeholder="np. 0000849201 (puste = losowy)"
+                  value={krsNumer}
+                  onChange={(e) => setKrsNumer(e.target.value)}
+                  className="w-full border border-border bg-background px-3 py-1.5 text-sm font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Numer NIP</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="np. 7773249102"
+                  value={krsNip}
+                  onChange={(e) => setKrsNip(e.target.value)}
+                  className="w-full border border-border bg-background px-3 py-1.5 text-sm font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Numer REGON</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="np. 389124019"
+                  value={krsRegon}
+                  onChange={(e) => setKrsRegon(e.target.value)}
+                  className="w-full border border-border bg-background px-3 py-1.5 text-sm font-mono"
+                />
+              </div>
+
+              <div className="sm:col-span-2 md:col-span-2">
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Siedziba i dokładny adres</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="np. ul. Półwiejska 12/4, 61-851 Poznań"
+                  value={krsAdres}
+                  onChange={(e) => setKrsAdres(e.target.value)}
+                  className="w-full border border-border bg-background px-3 py-1.5 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Wysokość kapitału zakładowego</label>
+                <input
+                  type="text"
+                  placeholder="np. 50 000,00 PLN"
+                  value={krsKapital}
+                  onChange={(e) => setKrsKapital(e.target.value)}
+                  className="w-full border border-border bg-background px-3 py-1.5 text-sm"
+                />
+              </div>
+
+              <div className="sm:col-span-2 md:col-span-3">
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">
+                  Zarząd / Sposób reprezentacji podmiotu
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="np. Jan Kowalski – Prezes Zarządu, Anna Nowak – Wiceprezes Zarządu"
+                  value={krsZarzad}
+                  onChange={(e) => setKrsZarzad(e.target.value)}
+                  className="w-full border border-border bg-background px-3 py-1.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="mt-4 inline-flex items-center gap-2 bg-primary px-4 py-2 text-xs font-bold uppercase text-primary-foreground hover:bg-primary/90"
+            >
+              <Plus className="h-4 w-4" /> Zarejestruj podmiot w KRS
+            </button>
+          </form>
+
+          <div className="border border-border bg-surface p-4">
+            <h3 className="mb-3 font-serif text-base font-bold text-primary">
+              Wykaz zarejestrowanych podmiotów ({krsLista.length})
+            </h3>
+            {krsLista.length === 0 ? (
+              <p className="text-xs text-muted-foreground">Brak zarejestrowanych podmiotów w KRS.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-border bg-muted/40 font-bold uppercase text-muted-foreground">
+                    <tr>
+                      <th className="p-2">KRS</th>
+                      <th className="p-2">Firma / Nazwa</th>
+                      <th className="p-2">NIP</th>
+                      <th className="p-2">Adres</th>
+                      <th className="p-2">Status</th>
+                      <th className="p-2 text-right">Akcja</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {krsLista.map((k) => (
+                      <tr key={k.id} className="hover:bg-muted/20">
+                        <td className="p-2 font-mono font-bold text-primary">{k.krs}</td>
+                        <td className="p-2 font-semibold">{k.nazwa}</td>
+                        <td className="p-2 font-mono">{k.nip}</td>
+                        <td className="p-2 max-w-xs truncate">{k.adres}</td>
+                        <td className="p-2 font-bold text-green-700">{k.status}</td>
+                        <td className="p-2 text-right">
+                          <button
+                            onClick={() => handleUsunKRS(k.id)}
+                            className="inline-flex items-center gap-1 text-red-600 hover:underline font-bold"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Wykreśl
                           </button>
                         </td>
                       </tr>
@@ -519,11 +759,11 @@ function Panel() {
             <h3 className="mb-4 font-serif text-base font-bold text-primary">Dodaj nową sprawę do wokandy</h3>
             <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Sygnatura</label>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Sygnatura akt</label>
                 <input
                   type="text"
                   required
-                  placeholder="np. I C 145/26"
+                  placeholder="np. I C 120/26"
                   value={sygnatura}
                   onChange={(e) => setSygnatura(e.target.value)}
                   className="w-full border border-border bg-background px-3 py-1.5 text-sm"
@@ -553,7 +793,7 @@ function Panel() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Sala</label>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Sala rozpraw</label>
                 <input
                   type="text"
                   required
@@ -580,7 +820,7 @@ function Panel() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Przewodniczący</label>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Przewodniczący składu</label>
                 <input
                   type="text"
                   required
@@ -592,7 +832,7 @@ function Panel() {
               </div>
 
               <div className="sm:col-span-2 md:col-span-3">
-                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Rodzaj sprawy / Przedmiot</label>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Rodzaj / Przedmiot sprawy</label>
                 <input
                   type="text"
                   required
@@ -614,37 +854,37 @@ function Panel() {
 
           <div className="border border-border bg-surface p-4">
             <h3 className="mb-3 font-serif text-base font-bold text-primary">
-              Wprowadzone sprawy ({wokandy.length})
+              Wpisy na wokandzie ({wokandy.length})
             </h3>
             {wokandy.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Brak wprowadzonych spraw.</p>
+              <p className="text-xs text-muted-foreground">Brak wpisów w wokandzie.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-border bg-muted/40 font-bold uppercase text-muted-foreground">
                     <tr>
+                      <th className="p-2">Data/Godz.</th>
                       <th className="p-2">Sygnatura</th>
-                      <th className="p-2">Data</th>
-                      <th className="p-2">Godz.</th>
                       <th className="p-2">Sala</th>
                       <th className="p-2">Wydział</th>
-                      <th className="p-2">Sędzia</th>
+                      <th className="p-2">Przewodniczący</th>
+                      <th className="p-2">Przedmiot</th>
                       <th className="p-2 text-right">Akcja</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {wokandy.map((w) => (
                       <tr key={w.id} className="hover:bg-muted/20">
-                        <td className="p-2 font-mono font-bold">{w.sygnatura}</td>
-                        <td className="p-2">{w.data}</td>
-                        <td className="p-2">{w.godzina}</td>
+                        <td className="p-2 whitespace-nowrap">{w.data} {w.godzina}</td>
+                        <td className="p-2 font-bold text-primary">{w.sygnatura}</td>
                         <td className="p-2">{w.sala}</td>
                         <td className="p-2">{w.wydzial}</td>
                         <td className="p-2">{w.przewodniczacy}</td>
+                        <td className="p-2">{w.rodzaj_sprawy}</td>
                         <td className="p-2 text-right">
                           <button
                             onClick={() => handleUsunWokande(w.id)}
-                            className="inline-flex items-center gap-1 text-red-600 hover:underline"
+                            className="inline-flex items-center gap-1 text-red-600 hover:underline font-bold"
                           >
                             <Trash2 className="h-3.5 w-3.5" /> Usuń
                           </button>
@@ -670,7 +910,7 @@ function Panel() {
                 <input
                   type="text"
                   required
-                  placeholder="np. Zmiana godzin urzędowania Biura Obsługi Interesantów"
+                  placeholder="np. Zmiana godzin urzędowania Biura Podawczego"
                   value={tytul}
                   onChange={(e) => setTytul(e.target.value)}
                   className="w-full border border-border bg-background px-3 py-1.5 text-sm"
@@ -685,18 +925,18 @@ function Panel() {
                   className="w-full border border-border bg-background px-3 py-1.5 text-sm"
                 >
                   <option value="Komunikat">Komunikat</option>
+                  <option value="Ważne">Ważne</option>
                   <option value="Konkurs">Konkurs</option>
-                  <option value="Licytacja">Licytacja</option>
-                  <option value="Informacja prezesa">Informacja prezesa</option>
+                  <option value="Licytacja">Licytacja komornicza</option>
                 </select>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Treść skrócona</label>
+                <label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Treść ogłoszenia</label>
                 <textarea
                   required
-                  rows={3}
-                  placeholder="Wpisz treść komunikatu lub ogłoszenia..."
+                  rows={4}
+                  placeholder="Wpisz treść komunikatu lub ogłoszenia sądu..."
                   value={skrot}
                   onChange={(e) => setSkrot(e.target.value)}
                   className="w-full border border-border bg-background px-3 py-1.5 text-sm"
