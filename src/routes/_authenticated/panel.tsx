@@ -1,4 +1,4 @@
-import { useState } from "react";
+zimport { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -65,6 +65,38 @@ function Panel() {
 
   const [aktywnaZakladka, setAktywnaZakladka] = useState<"krs" | "wokanda" | "orzecznictwo" | "aktualnosci">("krs");
   const [komunikat, setKomunikat] = useState<string | null>(null);
+  // Formularz bezpośredniego wpisu do KRS przez pracownika
+  const [krsNazwa, setKrsNazwa] = useState("");
+  const [krsForma, setKrsForma] = useState("SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ");
+  const [krsNip, setKrsNip] = useState("");
+  const [krsRegon, setKrsRegon] = useState("");
+  const [krsAdres, setKrsAdres] = useState("");
+  const [krsKapital, setKrsKapital] = useState("50 000,00 PLN");
+  const [krsZarzad, setKrsZarzad] = useState("");
+
+  const dodajPodmiotFn = useServerFn(dodajPodmiotKrs);
+  const usunPodmiotFn = useServerFn(usunPodmiotKrs);
+
+  const dodajPodmiotMutation = useMutation({
+    mutationFn: dodajPodmiotFn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["krs-podmioty"] });
+      setKrsNazwa("");
+      setKrsNip("");
+      setKrsRegon("");
+      setKrsAdres("");
+      setKrsZarzad("");
+      setKomunikat("Wpisano podmiot do rejestru KRS.");
+    },
+  });
+
+  const usunPodmiotMutation = useMutation({
+    mutationFn: usunPodmiotFn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["krs-podmioty"] });
+      setKomunikat("Wykreślono podmiot z rejestru KRS.");
+    },
+  });
 
   // Pobieranie danych z bazy
   const { data: krsWnioski = [] } = useQuery({ queryKey: ["krs-wnioski"], queryFn: useServerFn(pobierzWnioskiKrs) });
