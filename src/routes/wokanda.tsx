@@ -42,20 +42,8 @@ function Wokanda() {
   const [wydzial, setWydzial] = useState("Wszystkie");
   const [sygn, setSygn] = useState("");
 
-  const [zapisaneSprawy, setZapisaneSprawy] = useState<SprawaZapisana[]>([]);
+  const { data: zapisaneSprawy } = useSuspenseQuery(wokandaQueryOptions());
 
-  useEffect(() => {
-    try {
-      const dane = localStorage.getItem("sad_wokanda");
-      if (dane) {
-        setZapisaneSprawy(JSON.parse(dane));
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
-  // Tylko sprawy wprowadzone przez pracowników w panelu
   const sprawyZDnia = zapisaneSprawy.filter((s) => s.data === aktywnyDzien);
 
   const lista = sprawyZDnia.filter(
