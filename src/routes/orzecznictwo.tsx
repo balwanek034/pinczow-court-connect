@@ -33,37 +33,11 @@ const WYDZIALY = [
 ];
 
 function Orzecznictwo() {
-  const [orzeczenia, setOrzeczenia] = useState<OrzeczenieWpis[]>([]);
+  const { data: orzeczenia } = useSuspenseQuery(orzeczeniaQueryOptions());
   const [szukaj, setSzukaj] = useState("");
   const [wybranyWydzial, setWybranyWydzial] = useState("Wszystkie");
   const [wybranyRodzaj, setWybranyRodzaj] = useState("Wszystkie");
   const [otwarteId, setOtwarteId] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    try {
-      const zapisane = localStorage.getItem("sad_orzeczenia");
-      if (zapisane) {
-        const parsed = JSON.parse(zapisane);
-        const zmapowane: OrzeczenieWpis[] = parsed.map((item: any) => ({
-          id: item.id || Date.now().toString(),
-          sygnatura: item.sygnatura.startsWith("Sygn") ? item.sygnatura : `Sygnatura akt ${item.sygnatura}`,
-          data_orzeczenia: item.data_orzeczenia || "2026 r.",
-          wydzial: item.wydzial || "I Wydział Cywilny",
-          rodzaj: item.rodzaj || "Wyrok",
-          status_prawomocnosci: "PRAWOMOCNE",
-          sedzia: item.sedzia || "Sędzia Sądu Rejonowego",
-          tryb: "na rozprawie",
-          strony: `w sprawie ${item.tytul || ""}`,
-          przedmiot: item.tytul || "rozpoznania sprawy",
-sentencja: item.sentencja || item.teza || "Orzeczono zgodnie z wnioskiem.",
-uzasadnienie: item.uzasadnienie || "",
-        }));
-        setOrzeczenia(zmapowane);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
 
   const toggleRozwiniecie = (id: string) => {
     setOtwarteId((prev) => ({
@@ -158,7 +132,6 @@ uzasadnienie: item.uzasadnienie || "",
 
             return (
               <article key={o.id} className="border border-border bg-surface shadow-xs">
-                {/* Wiersz listy z przyciskiem rozwijania */}
                 <button
                   type="button"
                   onClick={() => toggleRozwiniecie(o.id)}
@@ -196,12 +169,9 @@ uzasadnienie: item.uzasadnienie || "",
                   </div>
                 </button>
 
-                {/* AUTENTYCZNA KARTA DOKUMENTU SĄDOWEGO */}
                 {czyOtwarte && (
                   <div className="border-t border-border bg-neutral-100 p-3 sm:p-6">
                     <div className="mx-auto max-w-3xl border border-neutral-300 bg-white p-6 sm:p-12 shadow-md font-serif text-neutral-900">
-                      
-                      {/* Nagłówek statusu w prawym górnym rogu */}
                       <div className="text-right">
                         <span className="font-sans text-[11px] font-bold tracking-wider text-neutral-400">
                           {o.status_prawomocnosci === "NIEPRAWOMOCNE"
@@ -210,18 +180,15 @@ uzasadnienie: item.uzasadnienie || "",
                         </span>
                       </div>
 
-                      {/* Sygnatura lewy górny róg */}
                       <div className="mt-4 mb-6">
                         <p className="italic text-[13.5px] font-serif">{o.sygnatura}</p>
                       </div>
 
-                      {/* Tytuł orzeczenia (Bordowy krój) */}
                       <div className="mb-4 text-center">
                         <h2 className="font-serif italic text-lg uppercase tracking-wider text-[#7A1A26]">
                           {o.rodzaj}
                         </h2>
 
-                        {/* Tylko wyroki wydawane są w imieniu RP */}
                         {o.rodzaj === "Wyrok" && (
                           <h3 className="mt-2 text-xs font-sans tracking-widest text-neutral-800 uppercase">
                             W IMIENIU RZECZYPOSPOLITEJ POLSKIEJ
@@ -229,7 +196,6 @@ uzasadnienie: item.uzasadnienie || "",
                         )}
                       </div>
 
-                      {/* Dane wstępne */}
                       <div className="space-y-1.5 text-[13.5px] italic leading-relaxed text-neutral-800">
                         <p>Dnia {o.data_orzeczenia}</p>
                         <p>
@@ -243,13 +209,11 @@ uzasadnienie: item.uzasadnienie || "",
                         <p>{o.przedmiot}</p>
                       </div>
 
-                      {/* Sentencja wyroku / postanowienia */}
                       <div className="my-6 border-y border-neutral-200 py-4 text-[13.5px] italic leading-relaxed text-justify text-neutral-900">
                         <p>{o.sentencja}</p>
                         <p className="mt-4 text-right not-italic text-xs font-semibold">{o.sedzia}</p>
                       </div>
 
-                      {/* Uzasadnienie (jeśli istnieje) */}
                       {o.uzasadnienie && (
                         <div className="mt-8 pt-4">
                           <h4 className="mb-6 text-center font-serif italic text-base uppercase tracking-wider text-[#7A1A26]">
