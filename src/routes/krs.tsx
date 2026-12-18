@@ -4,7 +4,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useServerFn } from "@tanstack/react-start";
 import { podmiotyKrsQueryOptions } from "@/lib/sad-queries";
 import { sprawdzStatusWnioskuKrs, zlozWniosekKrs } from "@/lib/sad.functions";
-import type { PublicznyStatusWnioskuKRS, WniosekKRS } from "@/lib/sad.types";
+import type { PodmiotKRS, PublicznyStatusWnioskuKRS } from "@/lib/sad.types";
 import { BladDanych, NieZnalezionoDanych } from "@/components/court/DataState";
 import {
   Search,
@@ -13,10 +13,8 @@ import {
   ChevronRight,
   ArrowLeft,
   Printer,
-  CheckCircle2,
   Send,
   Clock,
-  XCircle,
 } from "lucide-react";
 import { PageShell } from "@/components/court/PageShell";
 
@@ -38,13 +36,14 @@ export const Route = createFileRoute("/krs")({
 });
 
 function KrsStrona() {
+  const queryClient = useQueryClient();
+  const { data: podmioty } = useSuspenseQuery(podmiotyKrsQueryOptions());
+
   const [widok, setWidok] = useState<"wybor" | "szukaj" | "wniosek" | "status">("wybor");
-  const [podmioty, setPodmioty] = useState<PodmiotKRS[]>(STARTOWE_PODMIOTY);
-  const [wnioski, setWnioski] = useState<WniosekKRS[]>([]);
   const [szukaj, setSzukaj] = useState("");
   const [wybranyPodmiot, setWybranyPodmiot] = useState<PodmiotKRS | null>(null);
 
-  // Formularz KRS-W3 pod Roleplay (puste pola)
+  // Formularz KRS-W3 pod Roleplay
   const [wNazwa, setWNazwa] = useState("");
   const [wForma, setWForma] = useState("SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ");
   const [wUlica, setWUlica] = useState("");
@@ -60,30 +59,38 @@ function KrsStrona() {
   const [wPeselWnioskodawcy, setWPeselWnioskodawcy] = useState("");
   const [wKontakt, setWKontakt] = useState("");
 
-  const [ostatniWniosek, setOstatniWniosek] = useState<WniosekKRS | null>(null);
+  const [ostatniWniosek, setOstatniWniosek] = useState<{
+    sygnatura: string;
+    dataWplywu: string;
+    nazwa: string;
+    wnioskodawca: string;
+    pesel: string;
+    oplata: string;
+  } | null>(null);
 
-  // Status sprawy
+  // Sprawdzanie statusu
   const [szukanaSygnatura, setSzukanaSygnatura] = useState("");
-  const [wynikStatusu, setWynikStatusu] = useState<WniosekKRS | null>(null);
+  const [wynikStatusu, setWynikStatusu] = useState<PublicznyStatusWnioskuKRS | null>(null);
   const [brakStatusu, setBrakStatusu] = useState(false);
+  const [ladowanieStatusu, setLadowanieStatusu] = useState(false);
 
-  useEffect(() => {
-    try {
-      const zapisanePodmioty = localStorage.getItem("sad_krs");
-      if (zapisanePodmioty) {
-        setPodmioty(JSON.parse(zapisanePodmioty));
-      } else {
-        localStorage.setItem("sad_krs", JSON.stringify(STARTOWE_PODMIOTY));
-      }
+  const zlozFn = useServerFn(zlozWniosekKrs);
+  const sprawdzFn = useServerFn(sprawdzStatusWnioskuKrs);
 
-      const zapisaneWnioski = localStorage.getItem("sad_krs_wnioski");
-      if (zapisaneWnioski) {
-        setWnioski(JSON.parse(zapisaneWnioski));
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+  const zlozMutation = useMutation({
+    mutationFn: zlozFn,
+    onSuccess: (wynik) => {
+      setOstatniWniosek({
+        sygnatura: wynik.sygnatura,
+        dataWplywu: wynik.dataWplywu,
+        nazwa: wNazwa.trim().toUpperCase(),
+        wnioskodawca: wWnioskodawca.trim(),
+        pesel: wPeselWnioskodawcy.trim(),
+        oplata: "500,00 zł (wpis sądowy) + 100,00 zł (MSiG) – uiszczono",
+      });
+      queryClient.invalidateQueries({ queryKey: ["krs-podmioty"] });
+    },
+  });
 
   const przefiltrowane = useMemo(() => {
     const q = szukaj.trim().toLowerCase();
@@ -100,43 +107,41 @@ function KrsStrona() {
 
   const handleZlozWniosek = (e: React.FormEvent) => {
     e.preventDefault();
-    const sygnaturaSprawy = `VIII Ns-Rej.KRS ${Math.floor(100 + Math.random() * 899)}/26`;
-
-    const nowyWniosek: WniosekKRS = {
-      id: Date.now().toString(),
-      sygnatura: sygnaturaSprawy,
-      dataWplywu: new Date().toLocaleString("pl-PL"),
-      nazwa: wNazwa.trim().toUpperCase(),
-      formaPrawna: wForma,
-      adres: wUlica.trim(),
-      miejscowosc: wMiejscowosc.trim().toUpperCase(),
-      kapital: wKapital.trim() ? `${wKapital.trim()} PLN` : "50 000,00 PLN",
-      zarzad: wSkladZarzadu.trim(),
-      sposobReprezentacji: wReprezentacjaRegula.trim() || "Do składania oświadczeń w imieniu spółki uprawniony jest każdy członek zarządu samodzielnie.",
-      pkd: wPkdDodatkowy.trim() ? `${wPkdGlowny.trim()} (przeważająca); ${wPkdDodatkowy.trim()}` : wPkdGlowny.trim(),
-      wnioskodawca: wWnioskodawca.trim(),
-      peselWnioskodawcy: wPeselWnioskodawcy.trim(),
-      kontakt: wKontakt.trim(),
-      oplataSadowa: "500,00 zł (wpis sądowy) + 100,00 zł (MSiG) – uiszczono",
-      status: "OCZEKUJE NA ROZPOZNANIE",
-    };
-
-    const nowaLista = [nowyWniosek, ...wnioski];
-    setWnioski(nowaLista);
-    localStorage.setItem("sad_krs_wnioski", JSON.stringify(nowaLista));
-    setOstatniWniosek(nowyWniosek);
+    zlozMutation.mutate({
+      data: {
+        nazwa: wNazwa.trim().toUpperCase(),
+        formaPrawna: wForma,
+        adres: wUlica.trim(),
+        miejscowosc: wMiejscowosc.trim().toUpperCase(),
+        kapital: wKapital.trim() ? `${wKapital.trim()} PLN` : "50 000,00 PLN",
+        zarzad: wSkladZarzadu.trim(),
+        sposobReprezentacji: wReprezentacjaRegula.trim() || "Do składania oświadczeń w imieniu spółki uprawniony jest każdy członek zarządu samodzielnie.",
+        pkd: wPkdDodatkowy.trim() ? `${wPkdGlowny.trim()} (przeważająca); ${wPkdDodatkowy.trim()}` : wPkdGlowny.trim(),
+        wnioskodawca: wWnioskodawca.trim(),
+        peselWnioskodawcy: wPeselWnioskodawcy.trim(),
+        kontakt: wKontakt.trim(),
+        oplataSadowa: "500,00 zł (wpis sądowy) + 100,00 zł (MSiG) – uiszczono",
+      },
+    });
   };
 
-  const handleSzukajStatusu = (e: React.FormEvent) => {
+  const handleSzukajStatusu = async (e: React.FormEvent) => {
     e.preventDefault();
-    const q = szukanaSygnatura.trim().toLowerCase();
-    const znaleziony = wnioski.find((w) => w.sygnatura.toLowerCase().includes(q));
-    if (znaleziony) {
-      setWynikStatusu(znaleziony);
-      setBrakStatusu(false);
-    } else {
+    setLadowanieStatusu(true);
+    setBrakStatusu(false);
+    try {
+      const wynik = await sprawdzFn({ data: { sygnatura: szukanaSygnatura.trim() } });
+      if (wynik) {
+        setWynikStatusu(wynik);
+      } else {
+        setWynikStatusu(null);
+        setBrakStatusu(true);
+      }
+    } catch {
       setWynikStatusu(null);
       setBrakStatusu(true);
+    } finally {
+      setLadowanieStatusu(false);
     }
   };
 
@@ -254,22 +259,23 @@ function KrsStrona() {
           <form onSubmit={handleSzukajStatusu} className="border border-border bg-surface p-6 font-serif shadow-sm">
             <h3 className="text-base font-bold text-primary">Sprawdzanie stanu sprawy rejestrowej</h3>
             <p className="mt-1 font-sans text-xs text-muted-foreground">
-              Wpisz sygnaturę akt sprawy (np. <code>VIII Ns-Rej.KRS 120/26</code>):
+              Wpisz sygnaturę akt sprawy (np. <code>VIII Ns-Rej.KRS 101/26</code>):
             </p>
             <div className="mt-3 flex gap-2 font-sans">
               <input
                 type="text"
                 required
-                placeholder="np. VIII Ns-Rej.KRS 120/26"
+                placeholder="np. VIII Ns-Rej.KRS 101/26"
                 value={szukanaSygnatura}
                 onChange={(e) => setSzukanaSygnatura(e.target.value)}
                 className="w-full border border-border bg-background px-3 py-2 text-xs font-mono"
               />
               <button
                 type="submit"
-                className="bg-primary px-6 py-2 text-xs font-bold uppercase text-primary-foreground hover:bg-primary/90"
+                disabled={ladowanieStatusu}
+                className="bg-primary px-6 py-2 text-xs font-bold uppercase text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
-                Sprawdź
+                {ladowanieStatusu ? "Sprawdzam..." : "Sprawdź"}
               </button>
             </div>
           </form>
@@ -284,7 +290,6 @@ function KrsStrona() {
 
               <div className="mt-4 space-y-3 font-sans text-xs">
                 <div><b>Data wpływu:</b> {wynikStatusu.dataWplywu}</div>
-                <div><b>Wnioskodawca:</b> {wynikStatusu.wnioskodawca}</div>
                 <div className="flex items-center gap-2">
                   <b>Stan sprawy:</b>
                   {wynikStatusu.status === "OCZEKUJE NA ROZPOZNANIE" && (
@@ -335,7 +340,6 @@ function KrsStrona() {
           </button>
 
           {wybranyPodmiot ? (
-            /* WIDOK ODPISU AKTUALNEGO Z KRS */
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <button
@@ -372,7 +376,6 @@ function KrsStrona() {
                 </div>
 
                 <div className="mt-6 space-y-6 text-xs font-sans">
-                  {/* DZIAŁ 1 */}
                   <div className="border border-foreground/30">
                     <div className="border-b border-foreground/30 bg-muted/60 p-2 font-bold uppercase text-primary">
                       Dział 1 – Oznaczenie podmiotu i siedziba
@@ -389,7 +392,6 @@ function KrsStrona() {
                     </div>
                   </div>
 
-                  {/* DZIAŁ 2 */}
                   <div className="border border-foreground/30">
                     <div className="border-b border-foreground/30 bg-muted/60 p-2 font-bold uppercase text-primary">
                       Dział 2 – Kapitał i Reprezentacja
@@ -409,7 +411,6 @@ function KrsStrona() {
                     </div>
                   </div>
 
-                  {/* DZIAŁ 3 */}
                   <div className="border border-foreground/30">
                     <div className="border-b border-foreground/30 bg-muted/60 p-2 font-bold uppercase text-primary">
                       Dział 3 – Przedmiot działalności (Kody PKD)
@@ -429,7 +430,6 @@ function KrsStrona() {
               </div>
             </div>
           ) : (
-            /* LISTA WYSZUKIWANIA */
             <div className="space-y-6">
               <div className="border border-border bg-surface p-4 shadow-sm">
                 <label className="block text-xs font-bold uppercase text-primary">
@@ -490,7 +490,7 @@ function KrsStrona() {
         </div>
       )}
 
-      {/* 4. FORMULARZ KRS-W3 DOPASOWANY POD ROLEPLAY */}
+      {/* 4. FORMULARZ KRS-W3 */}
       {widok === "wniosek" && (
         <div className="space-y-6">
           <button
@@ -501,7 +501,6 @@ function KrsStrona() {
           </button>
 
           {ostatniWniosek ? (
-            /* UPO */
             <div className="border-2 border-primary bg-surface p-6 font-serif shadow-md sm:p-10">
               <div className="border-b-2 border-primary pb-4 text-center">
                 <div className="text-xs uppercase tracking-widest text-muted-foreground">Sąd Rejonowy Poznań – Stare Miasto w Poznaniu</div>
@@ -529,9 +528,9 @@ function KrsStrona() {
                 </div>
 
                 <div className="border border-border p-4 space-y-2">
-                  <div><b>Wnioskodawca:</b> {ostatniWniosek.wnioskodawca} (PESEL: {ostatniWniosek.peselWnioskodawcy})</div>
-                  <div><b>Opłata sądowa:</b> {ostatniWniosek.oplataSadowa}</div>
-                  <div><b>Pouczenie:</b> Wniosek został zarejestrowany. Pracownik sądu zweryfikuje wniosek i wyda postanowienie o wpisie spółki do KRS lub zarządzi zwrot z powodu braków.</div>
+                  <div><b>Wnioskodawca:</b> {ostatniWniosek.wnioskodawca} (PESEL: {ostatniWniosek.pesel})</div>
+                  <div><b>Opłata sądowa:</b> {ostatniWniosek.oplata}</div>
+                  <div><b>Pouczenie:</b> Wniosek został zarejestrowany w systemie sądu. Referendarz wyda orzeczenie o wpisie do KRS lub zarządzi zwrot z powodu braków.</div>
                 </div>
 
                 <div className="flex flex-wrap gap-3 pt-4">
@@ -543,7 +542,7 @@ function KrsStrona() {
                   </button>
                   <button
                     onClick={() => {
-                      setWynikStatusu(ostatniWniosek);
+                      setSzukanaSygnatura(ostatniWniosek.sygnatura);
                       setWidok("status");
                     }}
                     className="bg-primary px-4 py-2 font-bold text-primary-foreground hover:bg-primary/90"
@@ -560,7 +559,6 @@ function KrsStrona() {
               </div>
             </div>
           ) : (
-            /* FORMULARZ ROLEPLAY */
             <form onSubmit={handleZlozWniosek} className="border border-border bg-surface p-6 font-serif shadow-sm sm:p-8">
               <div className="border-b border-border pb-4">
                 <div className="flex items-center justify-between">
@@ -728,7 +726,7 @@ function KrsStrona() {
                   </div>
                 </div>
 
-                {/* KODY PKD (PUSTE DO WPISANIA OD ZERA) */}
+                {/* KODY PKD */}
                 <div className="border border-border p-4">
                   <h3 className="font-serif text-sm font-bold text-primary border-b border-border pb-1">
                     4. Przedmiot działalności gospodarczej (Kody PKD)
@@ -773,9 +771,10 @@ function KrsStrona() {
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 bg-primary px-6 py-2.5 font-bold uppercase text-primary-foreground hover:bg-primary/90"
+                    disabled={zlozMutation.isPending}
+                    className="inline-flex items-center gap-2 bg-primary px-6 py-2.5 font-bold uppercase text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                   >
-                    <Send className="h-4 w-4" /> Złóż wniosek KRS-W3 do Sądu
+                    <Send className="h-4 w-4" /> {zlozMutation.isPending ? "Wysyłanie..." : "Złóż wniosek KRS-W3 do Sądu"}
                   </button>
                 </div>
               </div>
