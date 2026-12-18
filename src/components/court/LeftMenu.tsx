@@ -13,7 +13,8 @@ type Item = {
     | "/sprawdz-zapytanie"
     | "/logowanie"
     | "/struktura-organizacyjna"
-    | "/orzecznictwo";
+    | "/orzecznictwo"
+    | "/krs";
   href?: string;
 };
 
@@ -41,7 +42,7 @@ const GROUPS: { title: string; bg: string; items: Item[] }[] = [
       { label: "Logowanie pracowników", to: "/logowanie" },
       { label: "Sędziowie i asesorzy", to: "/sedziowie" },
       { label: "Sprawdź odpowiedź sądu", to: "/sprawdz-zapytanie" },
-{ label: "Krajowy Rejestr Sądowy", to: "/krs" },
+      { label: "Krajowy Rejestr Sądowy", to: "/krs" },
       { label: "Orzecznictwo", to: "/orzecznictwo" },
       { label: "Krajowy Rejestr Karny", href: "" },
     ],
