@@ -26,30 +26,10 @@ export const Route = createFileRoute("/aktualnosci")({
   component: Aktualnosci,
 });
 
-interface AktualnoscItem {
-  id: string;
-  tytul: string;
-  data: string;
-  kategoria: string;
-  skrot: string;
-}
-
 function Aktualnosci() {
   const { q } = Route.useSearch();
   const fraza = q?.toLowerCase();
-
-  const [listaOgloszen, setListaOgloszen] = useState<AktualnoscItem[]>([]);
-
-  useEffect(() => {
-    try {
-      const zapisane = localStorage.getItem("sad_aktualnosci");
-      if (zapisane) {
-        setListaOgloszen(JSON.parse(zapisane));
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+  const { data: listaOgloszen } = useSuspenseQuery(aktualnosciQueryOptions());
 
   const lista = fraza
     ? listaOgloszen.filter((a) => (a.tytul + " " + a.skrot).toLowerCase().includes(fraza))

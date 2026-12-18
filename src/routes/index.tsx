@@ -68,28 +68,8 @@ function Tile({ icon, label, to, href }: { icon: ReactNode; label: string; to?: 
   );
 }
 
-interface AktualnoscItem {
-  id: string;
-  tytul: string;
-  data: string;
-  kategoria: string;
-  skrot: string;
-}
-
 function Index() {
-  const [ogloszenia, setOgloszenia] = useState<AktualnoscItem[]>([]);
-
-  useEffect(() => {
-    try {
-      const zapisane = localStorage.getItem("sad_aktualnosci");
-      if (zapisane) {
-        setOgloszenia(JSON.parse(zapisane));
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
+  const { data: ogloszenia } = useSuspenseQuery(aktualnosciQueryOptions());
   const lista = ogloszenia.slice(0, 5);
 
   return (

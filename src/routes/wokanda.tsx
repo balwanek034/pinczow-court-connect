@@ -33,17 +33,6 @@ const WYDZIALY = [
   "V Wydział Ksiąg Wieczystych",
 ];
 
-interface SprawaZapisana {
-  id: string;
-  sygnatura: string;
-  data: string;
-  godzina: string;
-  sala: string;
-  wydzial: string;
-  przewodniczacy: string;
-  rodzaj_sprawy: string;
-}
-
 function Wokanda() {
   const [start, setStart] = useState("2026-11-09");
   useEffect(() => setStart(toISO(new Date())), []);

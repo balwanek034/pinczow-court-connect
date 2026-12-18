@@ -23,24 +23,6 @@ export const Route = createFileRoute("/orzecznictwo")({
   component: Orzecznictwo,
 });
 
-export interface OrzeczenieWpis {
-  id: string;
-  sygnatura: string;
-  data_orzeczenia: string;
-  wydzial: string;
-  rodzaj: "Wyrok" | "Postanowienie" | "Uchwała";
-  status_prawomocnosci?: "PRAWOMOCNE" | "NIEPRAWOMOCNE";
-  sedzia: string;
-  protokolant?: string;
-  tryb: "na rozprawie" | "na posiedzeniu niejawnym";
-  strony: string;
-  przedmiot: string;
-  sentencja: string;
-  uzasadnienie: string;
-}
-
-const AUTENTYCZNE_ORZECZENIA: OrzeczenieWpis[] = [];
-  
 const WYDZIALY = [
   "Wszystkie",
   "I Wydział Cywilny",
