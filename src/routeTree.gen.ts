@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AktualnosciRouteImport } from './routes/aktualnosci'
 import { Route as GodzinyUrzedowaniaRouteImport } from './routes/godziny-urzedowania'
 import { Route as KontaktRouteImport } from './routes/kontakt'
+import { Route as KrsRouteImport } from './routes/krs'
 import { Route as LogowanieRouteImport } from './routes/logowanie'
 import { Route as OrzecznictwoRouteImport } from './routes/orzecznictwo'
 import { Route as SedziowieRouteImport } from './routes/sedziowie'
@@ -47,6 +48,11 @@ const GodzinyUrzedowaniaRoute = GodzinyUrzedowaniaRouteImport.update({
 const KontaktRoute = KontaktRouteImport.update({
   id: '/kontakt',
   path: '/kontakt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KrsRoute = KrsRouteImport.update({
+  id: '/krs',
+  path: '/krs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LogowanieRoute = LogowanieRouteImport.update({
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/aktualnosci': typeof AktualnosciRoute
   '/godziny-urzedowania': typeof GodzinyUrzedowaniaRoute
   '/kontakt': typeof KontaktRoute
+  '/krs': typeof KrsRoute
   '/logowanie': typeof LogowanieRoute
   '/orzecznictwo': typeof OrzecznictwoRoute
   '/sedziowie': typeof SedziowieRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/aktualnosci': typeof AktualnosciRoute
   '/godziny-urzedowania': typeof GodzinyUrzedowaniaRoute
   '/kontakt': typeof KontaktRoute
+  '/krs': typeof KrsRoute
   '/logowanie': typeof LogowanieRoute
   '/orzecznictwo': typeof OrzecznictwoRoute
   '/sedziowie': typeof SedziowieRoute
@@ -140,6 +148,7 @@ export interface FileRoutesById {
   '/aktualnosci': typeof AktualnosciRoute
   '/godziny-urzedowania': typeof GodzinyUrzedowaniaRoute
   '/kontakt': typeof KontaktRoute
+  '/krs': typeof KrsRoute
   '/logowanie': typeof LogowanieRoute
   '/orzecznictwo': typeof OrzecznictwoRoute
   '/sedziowie': typeof SedziowieRoute
@@ -158,6 +167,7 @@ export interface FileRouteTypes {
     | '/aktualnosci'
     | '/godziny-urzedowania'
     | '/kontakt'
+    | '/krs'
     | '/logowanie'
     | '/orzecznictwo'
     | '/sedziowie'
@@ -174,6 +184,7 @@ export interface FileRouteTypes {
     | '/aktualnosci'
     | '/godziny-urzedowania'
     | '/kontakt'
+    | '/krs'
     | '/logowanie'
     | '/orzecznictwo'
     | '/sedziowie'
@@ -191,6 +202,7 @@ export interface FileRouteTypes {
     | '/aktualnosci'
     | '/godziny-urzedowania'
     | '/kontakt'
+    | '/krs'
     | '/logowanie'
     | '/orzecznictwo'
     | '/sedziowie'
@@ -209,6 +221,7 @@ export interface RootRouteChildren {
   AktualnosciRoute: typeof AktualnosciRoute
   GodzinyUrzedowaniaRoute: typeof GodzinyUrzedowaniaRoute
   KontaktRoute: typeof KontaktRoute
+  KrsRoute: typeof KrsRoute
   LogowanieRoute: typeof LogowanieRoute
   OrzecznictwoRoute: typeof OrzecznictwoRoute
   SedziowieRoute: typeof SedziowieRoute
@@ -253,6 +266,13 @@ declare module '@tanstack/react-router' {
       path: '/kontakt'
       fullPath: '/kontakt'
       preLoaderRoute: typeof KontaktRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/krs': {
+      id: '/krs'
+      path: '/krs'
+      fullPath: '/krs'
+      preLoaderRoute: typeof KrsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/logowanie': {
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   AktualnosciRoute: AktualnosciRoute,
   GodzinyUrzedowaniaRoute: GodzinyUrzedowaniaRoute,
   KontaktRoute: KontaktRoute,
+  KrsRoute: KrsRoute,
   LogowanieRoute: LogowanieRoute,
   OrzecznictwoRoute: OrzecznictwoRoute,
   SedziowieRoute: SedziowieRoute,

@@ -1,9 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Search, Calendar, ChevronDown, ChevronUp, FileText } from "lucide-react";
 import { PageShell } from "@/components/court/PageShell";
+import { orzeczeniaQueryOptions } from "@/lib/sad-queries";
+import { BladDanych, NieZnalezionoDanych } from "@/components/court/DataState";
 
 export const Route = createFileRoute("/orzecznictwo")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(orzeczeniaQueryOptions()),
+  errorComponent: BladDanych,
+  notFoundComponent: NieZnalezionoDanych,
   head: () => ({
     meta: [
       { title: "Portal Orzeczeń – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },

@@ -1,5 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { podmiotyKrsQueryOptions } from "@/lib/sad-queries";
+import { sprawdzStatusWnioskuKrs, zlozWniosekKrs } from "@/lib/sad.functions";
+import type { PublicznyStatusWnioskuKRS, WniosekKRS } from "@/lib/sad.types";
+import { BladDanych, NieZnalezionoDanych } from "@/components/court/DataState";
 import {
   Search,
   Building2,
@@ -15,10 +21,17 @@ import {
 import { PageShell } from "@/components/court/PageShell";
 
 export const Route = createFileRoute("/krs")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(podmiotyKrsQueryOptions()),
+  errorComponent: BladDanych,
+  notFoundComponent: NieZnalezionoDanych,
   head: () => ({
     meta: [
       { title: "Krajowy Rejestr Sądowy – Sąd Rejonowy Poznań – Stare Miasto" },
       { name: "description", content: "Portal Elektroniczny Krajowego Rejestru Sądowego: odpisy aktualne, wyszukiwarka oraz wnioski rejestracyjne KRS-W3." },
+      { property: "og:title", content: "Krajowy Rejestr Sądowy – Sąd Rejonowy Poznań – Stare Miasto" },
+      { property: "og:description", content: "Wyszukiwarka podmiotów, odpisy KRS i wnioski rejestracyjne KRS-W3." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: KrsStrona,

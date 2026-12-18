@@ -15,6 +15,13 @@
       "when": 1794229062526,
       "tag": "0001_zapytania_i_sedziowie",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797552730155,
+      "tag": "0002_wspolne_tresci_i_krs",
+      "breakpoints": true
     }
   ]
 }

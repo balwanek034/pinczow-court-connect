@@ -14,6 +14,208 @@ export type Database = {
   }
   public: {
     Tables: {
+      aktualnosci: {
+        Row: {
+          created_at: string
+          data: string
+          id: string
+          kategoria: string
+          skrot: string
+          tytul: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data?: string
+          id?: string
+          kategoria?: string
+          skrot: string
+          tytul: string
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          id?: string
+          kategoria?: string
+          skrot?: string
+          tytul?: string
+        }
+        Relationships: []
+      }
+      krs_podmioty: {
+        Row: {
+          adres: string
+          created_at: string
+          data_rejestracji: string
+          forma_prawna: string
+          id: string
+          kapital: string
+          krs: string
+          miejscowosc: string
+          nazwa: string
+          nip: string
+          pkd: string
+          regon: string
+          sposob_reprezentacji: string
+          status: string
+          zarzad: string
+        }
+        ComputedFields: never
+        Insert: {
+          adres: string
+          created_at?: string
+          data_rejestracji?: string
+          forma_prawna: string
+          id?: string
+          kapital?: string
+          krs?: string
+          miejscowosc?: string
+          nazwa: string
+          nip: string
+          pkd?: string
+          regon: string
+          sposob_reprezentacji?: string
+          status?: string
+          zarzad: string
+        }
+        Update: {
+          adres?: string
+          created_at?: string
+          data_rejestracji?: string
+          forma_prawna?: string
+          id?: string
+          kapital?: string
+          krs?: string
+          miejscowosc?: string
+          nazwa?: string
+          nip?: string
+          pkd?: string
+          regon?: string
+          sposob_reprezentacji?: string
+          status?: string
+          zarzad?: string
+        }
+        Relationships: []
+      }
+      krs_wnioski: {
+        Row: {
+          adres: string
+          created_at: string
+          data_wplywu: string
+          forma_prawna: string
+          id: string
+          kapital: string
+          kontakt: string
+          krs_nadany: string | null
+          miejscowosc: string
+          nazwa: string
+          oplata_sadowa: string
+          pesel_wnioskodawcy: string
+          pkd: string
+          sposob_reprezentacji: string
+          status: string
+          sygnatura: string
+          uzasadnienie_decyzji: string | null
+          wnioskodawca: string
+          zarzad: string
+        }
+        ComputedFields: never
+        Insert: {
+          adres: string
+          created_at?: string
+          data_wplywu?: string
+          forma_prawna: string
+          id?: string
+          kapital: string
+          kontakt: string
+          krs_nadany?: string | null
+          miejscowosc: string
+          nazwa: string
+          oplata_sadowa?: string
+          pesel_wnioskodawcy: string
+          pkd: string
+          sposob_reprezentacji: string
+          status?: string
+          sygnatura?: string
+          uzasadnienie_decyzji?: string | null
+          wnioskodawca: string
+          zarzad: string
+        }
+        Update: {
+          adres?: string
+          created_at?: string
+          data_wplywu?: string
+          forma_prawna?: string
+          id?: string
+          kapital?: string
+          kontakt?: string
+          krs_nadany?: string | null
+          miejscowosc?: string
+          nazwa?: string
+          oplata_sadowa?: string
+          pesel_wnioskodawcy?: string
+          pkd?: string
+          sposob_reprezentacji?: string
+          status?: string
+          sygnatura?: string
+          uzasadnienie_decyzji?: string | null
+          wnioskodawca?: string
+          zarzad?: string
+        }
+        Relationships: []
+      }
+      orzeczenia: {
+        Row: {
+          created_at: string
+          data_orzeczenia: string
+          id: string
+          protokolant: string
+          przedmiot: string
+          rodzaj: string
+          sedzia: string
+          sentencja: string
+          status_prawomocnosci: string
+          strony: string
+          sygnatura: string
+          tryb: string
+          uzasadnienie: string
+          wydzial: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data_orzeczenia: string
+          id?: string
+          protokolant?: string
+          przedmiot: string
+          rodzaj: string
+          sedzia: string
+          sentencja: string
+          status_prawomocnosci?: string
+          strony?: string
+          sygnatura: string
+          tryb?: string
+          uzasadnienie?: string
+          wydzial: string
+        }
+        Update: {
+          created_at?: string
+          data_orzeczenia?: string
+          id?: string
+          protokolant?: string
+          przedmiot?: string
+          rodzaj?: string
+          sedzia?: string
+          sentencja?: string
+          status_prawomocnosci?: string
+          strony?: string
+          sygnatura?: string
+          tryb?: string
+          uzasadnienie?: string
+          wydzial?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -86,6 +288,43 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      wokanda: {
+        Row: {
+          created_at: string
+          data: string
+          godzina: string
+          id: string
+          przewodniczacy: string
+          rodzaj_sprawy: string
+          sala: string
+          sygnatura: string
+          wydzial: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: string
+          godzina: string
+          id?: string
+          przewodniczacy: string
+          rodzaj_sprawy: string
+          sala: string
+          sygnatura: string
+          wydzial: string
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          godzina?: string
+          id?: string
+          przewodniczacy?: string
+          rodzaj_sprawy?: string
+          sala?: string
+          sygnatura?: string
+          wydzial?: string
         }
         Relationships: []
       }
@@ -186,6 +425,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      zatwierdz_wniosek_krs: { Args: { _wniosek_id: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "pracownik"

@@ -1,10 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Calendar } from "lucide-react";
 import { PageShell } from "@/components/court/PageShell";
 import { najblizszeDni, toISO } from "@/data/wokanda";
+import { wokandaQueryOptions } from "@/lib/sad-queries";
+import { BladDanych, NieZnalezionoDanych } from "@/components/court/DataState";
 
 export const Route = createFileRoute("/wokanda")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(wokandaQueryOptions()),
+  errorComponent: BladDanych,
+  notFoundComponent: NieZnalezionoDanych,
   head: () => ({
     meta: [
       { title: "Wokanda – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },

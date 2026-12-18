@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/court/PageShell";
+import { aktualnosciQueryOptions } from "@/lib/sad-queries";
+import { BladDanych, NieZnalezionoDanych } from "@/components/court/DataState";
 
 type Search = { q?: string | undefined };
 
@@ -8,6 +10,9 @@ export const Route = createFileRoute("/aktualnosci")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     q: typeof s["q"] === "string" && s["q"].length > 0 ? s["q"] : undefined,
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(aktualnosciQueryOptions()),
+  errorComponent: BladDanych,
+  notFoundComponent: NieZnalezionoDanych,
   head: () => ({
     meta: [
       { title: "Aktualności – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },

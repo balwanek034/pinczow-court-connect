@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { aktualnosciQueryOptions } from "@/lib/sad-queries";
+import { BladDanych, NieZnalezionoDanych } from "@/components/court/DataState";
 import {
   ChevronRight,
   Clock,
@@ -22,6 +24,9 @@ import { SAD } from "@/data/sad";
 import { LeftMenu } from "@/components/court/LeftMenu";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(aktualnosciQueryOptions()),
+  errorComponent: BladDanych,
+  notFoundComponent: NieZnalezionoDanych,
   head: () => ({
     meta: [
       { title: "Sąd Rejonowy Poznań – Stare Miasto w Poznaniu – strona główna" },
