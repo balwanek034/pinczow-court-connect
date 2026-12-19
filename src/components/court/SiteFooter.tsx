@@ -2,12 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { SAD } from "@/data/sad";
 
 const INSTYTUCJE = [
-  { label: "Sąd Okręgowy w Poznaniu", href: "https://poznan.so.gov.pl/" },
-  { label: "Sąd Apelacyjny w Poznaniu", href: "https://poznan.sa.gov.pl/" },
-  { label: "Ministerstwo Sprawiedliwości", href: "https://www.gov.pl/web/sprawiedliwosc" },
-  { label: "Portal Orzeczeń Sądów Powszechnych", href: "https://orzeczenia.ms.gov.pl/" },
-  { label: "Krajowy Rejestr Sądowy", href: "https://wyszukiwarka-krs.ms.gov.pl/" },
-  { label: "Krajowy Rejestr Karny", href: "https://krk.ms.gov.pl/" },
+  { label: "Sąd Okręgowy w Poznaniu", href: "" },
+  { label: "Sąd Apelacyjny w Poznaniu", href: "" },
+  { label: "Ministerstwo Sprawiedliwości", href: "" },
+  { label: "Portal Orzeczeń Sądów Powszechnych", href: "" },
+  { label: "Krajowy Rejestr Sądowy", href: "" },
+  { label: "Krajowy Rejestr Karny", href: "" },
 ];
 
 export function SiteFooter() {
