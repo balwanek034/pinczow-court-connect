@@ -15,16 +15,21 @@ export type Pracownik = {
   roles: Rola[];
 };
 
+// Akceptuje zarówno zwykły login (np. admin, kowalski), jak i tradycyjny e-mail
 const nowyPracownik = z.object({
-  email: z.string().trim().email("Nieprawidłowy adres e-mail").max(255),
+  email: z.string().trim().min(2, "Login musi mieć co najmniej 2 znaki").max(100),
   password: z.string().min(8, "Hasło musi mieć co najmniej 8 znaków").max(72),
   full_name: z.string().trim().min(2, "Podaj imię i nazwisko").max(120),
   stanowisko: z.string().trim().max(120).default(""),
   role: z.enum(["admin", "pracownik"]),
 });
 
+function formatujLoginNaEmail(loginLubEmail: string): string {
+  const czysty = loginLubEmail.trim().toLowerCase();
+  return czysty.includes("@") ? czysty : `${czysty}@sad.local`;
+}
+
 async function assertAdmin(supabase: SupabaseClient<Database>, userId: string) {
-  // has_role is SECURITY DEFINER, callable by any signed-in user; checked as the caller
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (error || !data) throw new Error("Brak uprawnień administratora.");
 }
@@ -40,7 +45,7 @@ export const czyJestAdministrator = createServerFn({ method: "GET" }).handler(as
   return { jestAdmin: (count ?? 0) > 0 };
 });
 
-/** Publiczne, ale działa tylko dopóki nie ma żadnego administratora. */
+/** Publiczne: tworzy pierwszego administratora na podstawie loginu i hasła */
 export const utworzPierwszegoAdministratora = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => nowyPracownik.omit({ role: true }).parse(d))
   .handler(async ({ data }) => {
@@ -51,8 +56,10 @@ export const utworzPierwszegoAdministratora = createServerFn({ method: "POST" })
       .eq("role", "admin");
     if ((count ?? 0) > 0) throw new Error("Konto administratora już istnieje.");
 
+    const emailKonta = formatujLoginNaEmail(data.email);
+
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
-      email: data.email,
+      email: emailKonta,
       password: data.password,
       email_confirm: true,
       user_metadata: { full_name: data.full_name, stanowisko: data.stanowisko || "Administrator systemu" },
@@ -90,14 +97,17 @@ export const dodajPracownika = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase as never, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const emailKonta = formatujLoginNaEmail(data.email);
+
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
-      email: data.email,
+      email: emailKonta,
       password: data.password,
       email_confirm: true,
       user_metadata: { full_name: data.full_name, stanowisko: data.stanowisko },
     });
     if (error || !created.user) {
-      const msg = error?.message?.includes("already") ? "Konto z tym adresem e-mail już istnieje." : error?.message;
+      const msg = error?.message?.includes("already") ? "Konto z tym loginem już istnieje." : error?.message;
       throw new Error(msg ?? "Nie udało się utworzyć konta.");
     }
     const { error: roleErr } = await supabaseAdmin
