@@ -89,9 +89,20 @@ export const zlozWniosekKrs = createServerFn({ method: "POST" })
   .inputValidator((value: unknown) => wniosekSchema.parse(value))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // 1. Sprawdź liczbę dotychczasowych wniosków, aby nadać kolejny numer od 001:
+    const { count } = await supabaseAdmin
+      .from("krs_wnioski")
+      .select("*", { count: "exact", head: true });
+
+    const kolejnyNumer = String((count ?? 0) + 1).padStart(3, "0");
+    const nowaSygnatura = `IX KRS ${kolejnyNumer}/26`;
+
+    // 2. Zapisz wniosek z wygenerowaną sygnaturą:
     const { data: row, error } = await supabaseAdmin
       .from("krs_wnioski")
       .insert({
+        sygnatura: nowaSygnatura,
         nazwa: data.nazwa.toUpperCase(),
         forma_prawna: data.formaPrawna,
         adres: data.adres,
@@ -106,6 +117,7 @@ export const zlozWniosekKrs = createServerFn({ method: "POST" })
       })
       .select("*")
       .single();
+
     if (error || !row) throw new Error("Nie udało się złożyć wniosku. Spróbuj ponownie.");
     return mapWniosek(row);
   });
