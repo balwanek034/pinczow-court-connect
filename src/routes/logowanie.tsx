@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Eye, EyeOff, Lock, Mail, ShieldAlert, UserRound } from "lucide-react";
+import { Eye, EyeOff, Lock, ShieldAlert, UserRound } from "lucide-react";
 import { PageShell } from "@/components/court/PageShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -72,13 +72,13 @@ function Logowanie() {
           </div>
           <p className="text-muted-foreground">
             Interesanci mogą sprawdzić stan swoich spraw w{" "}
-            <a href="  " target="_blank" rel="noreferrer" className="gov-link underline">
+            <a href="https://poznan-staremiasto.sr.gov.pl/" target="_blank" rel="noreferrer" className="gov-link underline">
               Portalu Informacyjnym Sądów Powszechnych
             </a>
             .
           </p>
           <p className="mt-3 text-muted-foreground">
-            Problem z logowaniem? Skontaktuj się z adminstartorem strony: SSR Tadeusz Mrokowski (moskwos)
+            Problem z logowaniem? Skontaktuj się z administratorem strony: SSR Tadeusz Mrokowski (moskwos).
           </p>
         </div>
       </div>
@@ -89,7 +89,7 @@ function Logowanie() {
 function FormularzLogowania() {
   const navigate = useNavigate();
   const { odswiez } = useAuth();
-  const [email, setEmail] = useState("");
+  const [login, setLogin] = useState("");
   const [haslo, setHaslo] = useState("");
   const [pokaz, setPokaz] = useState(false);
   const [blad, setBlad] = useState("");
@@ -98,15 +98,19 @@ function FormularzLogowania() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setBlad("");
-    if (!email.trim() || !haslo) {
-      setBlad("Wprowadź adres e-mail i hasło.");
+    const czystyLogin = login.trim().toLowerCase();
+    if (!czystyLogin || !haslo) {
+      setBlad("Wprowadź login i hasło.");
       return;
     }
     setWysylanie(true);
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: haslo });
+
+    const emailKonta = czystyLogin.includes("@") ? czystyLogin : `${czystyLogin}@sad.local`;
+
+    const { data, error } = await supabase.auth.signInWithPassword({ email: emailKonta, password: haslo });
     if (error || !data.user) {
       setWysylanie(false);
-      setBlad("Nieprawidłowy adres e-mail lub hasło.");
+      setBlad("Nieprawidłowy login lub hasło.");
       return;
     }
     const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
@@ -122,8 +126,16 @@ function FormularzLogowania() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4 bg-surface p-6" noValidate>
-      <Pole id="email" label="Służbowy adres e-mail" icon={<Mail className="h-4 w-4" />}>
-        <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" className={INPUT} />
+      <Pole id="login" label="Login pracownika" icon={<UserRound className="h-4 w-4" />}>
+        <input
+          id="login"
+          type="text"
+          value={login}
+          onChange={(e) => setLogin(e.target.value)}
+          autoComplete="username"
+          placeholder="np. admin lub kowalski"
+          className={INPUT}
+        />
       </Pole>
       <Pole id="haslo" label="Hasło" icon={<Lock className="h-4 w-4" />}>
         <input
@@ -171,10 +183,16 @@ function PierwszyAdmin() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setBlad("");
+    const czystyLogin = form.email.trim().toLowerCase();
+    if (!czystyLogin) {
+      setBlad("Podaj login administratora.");
+      return;
+    }
     setWysylanie(true);
     try {
-      await utworz({ data: form });
-      await supabase.auth.signInWithPassword({ email: form.email.trim(), password: form.password });
+      const emailKonta = czystyLogin.includes("@") ? czystyLogin : `${czystyLogin}@sad.local`;
+      await utworz({ data: { ...form, email: czystyLogin } });
+      await supabase.auth.signInWithPassword({ email: emailKonta, password: form.password });
       await queryClient.invalidateQueries({ queryKey: ["jest-admin"] });
       window.location.assign("/admin");
     } catch (err) {
@@ -190,10 +208,10 @@ function PierwszyAdmin() {
         kolejne konta zakłada już administrator.
       </div>
       <Pole id="fn" label="Imię i nazwisko" icon={<UserRound className="h-4 w-4" />}>
-        <input id="fn" value={form.full_name} onChange={set("full_name")} className={INPUT} />
+        <input id="fn" value={form.full_name} onChange={set("full_name")} placeholder="np. Jan Kowalski" className={INPUT} />
       </Pole>
-      <Pole id="em" label="Adres e-mail" icon={<Mail className="h-4 w-4" />}>
-        <input id="em" type="email" value={form.email} onChange={set("email")} autoComplete="username" className={INPUT} />
+      <Pole id="em" label="Login administratora" icon={<UserRound className="h-4 w-4" />}>
+        <input id="em" type="text" value={form.email} onChange={set("email")} autoComplete="username" placeholder="np. admin" className={INPUT} />
       </Pole>
       <Pole id="pw" label="Hasło (min. 8 znaków)" icon={<Lock className="h-4 w-4" />}>
         <input id="pw" type="password" value={form.password} onChange={set("password")} autoComplete="new-password" className={INPUT} />
