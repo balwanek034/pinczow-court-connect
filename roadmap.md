@@ -9,7 +9,7 @@
 - [x] Przycisk „Korespondencja” z licznikiem nowych wiadomości w menu użytkownika i panelu
 - [x] Kafelki strony głównej i stopka prowadzą do nowych podstron
 - [x] Dane Sądu Rejonowego Poznań – Stare Miasto
-- [ ] Własny KRS: publiczna wyszukiwarka i szczegóły wpisów, zarządzanie przez pracowników
-- [ ] Wspólna baza dla aktualności, orzeczeń, wokandy, KRS i wniosków KRS (zamiast pamięci jednej przeglądarki)
-- [ ] Podmiana zdjęcia budynku, na którym nadal widnieje nazwa Pińczowa
+- [x] Własny KRS: publiczna wyszukiwarka i szczegóły wpisów, zarządzanie przez pracowników
+- [x] Wspólna baza dla aktualności, orzeczeń, wokandy, KRS i wniosków KRS (zamiast pamięci jednej przeglądarki)
+- [x] Podmiana zdjęcia budynku, na którym nadal widnieje nazwa Pińczowa
 - [ ] Prawdziwe nazwiska kierownictwa (czeka na dane od użytkownika)
