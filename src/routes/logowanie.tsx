@@ -78,7 +78,7 @@ function Logowanie() {
             .
           </p>
           <p className="mt-3 text-muted-foreground">
-            Problem z logowaniem? Skontaktuj się z adminstartorem strony: SSR Patryk Leszczyński (balwanek.v2)
+            Problem z logowaniem? Skontaktuj się z adminstartorem strony: SSR Tadeusz Mrokowski (moskwos)
           </p>
         </div>
       </div>
