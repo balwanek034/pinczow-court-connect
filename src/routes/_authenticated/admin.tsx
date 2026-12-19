@@ -340,7 +340,7 @@ function AdminTresc() {
           <thead>
             <tr className="bg-primary text-left text-xs uppercase text-primary-foreground">
               <th className="px-3 py-2">Pracownik</th>
-              <th className="px-3 py-2">E-mail</th>
+              <th className="px-3 py-2">Login</th>
               <th className="px-3 py-2">Uprawnienia</th>
               <th className="px-3 py-2 text-right">Akcje</th>
             </tr>
@@ -356,6 +356,7 @@ function AdminTresc() {
             {lista.map((p) => {
               const ja = p.id === user?.id;
               const rola: Rola = p.roles.includes("admin") ? "admin" : "pracownik";
+              const czystyLogin = p.email ? p.email.replace("@sad.local", "") : "—";
               return (
                 <tr key={p.id} className="border-t border-border">
                   <td className="px-3 py-2">
@@ -364,7 +365,7 @@ function AdminTresc() {
                     </div>
                     <div className="text-xs text-muted-foreground">{p.stanowisko}</div>
                   </td>
-                  <td className="px-3 py-2">{p.email}</td>
+                  <td className="px-3 py-2 font-mono text-xs">{czystyLogin}</td>
                   <td className="px-3 py-2">
                     {p.roles.length === 0 ? (
                       <span className="text-xs text-destructive">brak</span>
@@ -388,7 +389,7 @@ function AdminTresc() {
                     <button
                       disabled={ja || usuwanie.isPending}
                       onClick={() => {
-                        if (confirm(`Usunąć konto: ${p.full_name || p.email}?`)) usuwanie.mutate(p.id);
+                        if (confirm(`Usunąć konto: ${p.full_name || czystyLogin}?`)) usuwanie.mutate(p.id);
                       }}
                       className="inline-flex items-center gap-1 px-2 py-1 text-xs text-destructive hover:underline disabled:opacity-40 disabled:no-underline"
                     >
@@ -411,7 +412,7 @@ function AdminTresc() {
           [
             ["full_name", "Imię i nazwisko", "text"],
             ["stanowisko", "Stanowisko", "text"],
-            ["email", "Adres e-mail", "email"],
+            ["email", "Login pracownika", "text"],
             ["password", "Hasło startowe (min. 8 znaków)", "password"],
           ] as const
         ).map(([k, label, type]) => (
