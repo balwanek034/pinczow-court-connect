@@ -592,11 +592,13 @@ function KrsStrona() {
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Numer PESEL:</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="np. 85041209123"
+                      <label className="mb-1 block font-bold uppercase text-muted-foreground">Numer PESEL / ID obywatela:</label>
+<input
+  type="text"
+  required
+  placeholder="np. 85041209123"
+  ...
+/>
                         value={wPeselWnioskodawcy}
                         onChange={(e) => setWPeselWnioskodawcy(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5 font-mono"
