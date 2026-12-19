@@ -70,7 +70,7 @@ export const WYDZIALY: Wydzial[] = [
     id: "ksiegi",
     przewodniczacy: "vacat",
     numer: "V",
-    nazwa: "Wydział Karny",
+    nazwa: "Wydział Ksiąg Wieczystych",
     skrot: "Kw",
     sekretariat: "sekretariat wydziału",
     adres: "ul. Młyńska 1a",
@@ -97,16 +97,16 @@ export const WYDZIALY: Wydzial[] = [
   {
     id: "",
     przewodniczacy: "vacat",
-    numer: "V",
-    nazwa: "Wydział Ksiąg Wieczystych",
-    skrot: "Kw",
+    numer: "VIII",
+    nazwa: "Wydział Gospodarczy, ds. Upadłościowych i Restrukturyzacyjnych i Pracy ",
+    skrot: "Gs / P",
     sekretariat: "parter, pok. 38",
     adres: "ul. Młyńska 1a",
-    tel: "61 666 08 50 (wew. 4)",
-    faks: "61 46 82 714",
-    email: "wydzial5@poznan-staremiasto.sr.gov.pl",
+    tel: "",
+    faks: "",
+    email: "",
     wlasciwosc:
-      "Prowadzenie ksiąg wieczystych dla nieruchomości położonych na obszarze właściwości wydziału, zakładanie ksiąg, dokonywanie wpisów oraz wydawanie odpisów i wyciągów.",
+      "Sprawy z zakresu prawa pracy i gospodarki, rozpoznawanie działalności firm, nadawanie wpisów do KRS.",
   },
 ];
 
