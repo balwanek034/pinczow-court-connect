@@ -597,7 +597,6 @@ function KrsStrona() {
   type="text"
   required
   placeholder="np. 85041209123"
-  ...
 />
                         value={wPeselWnioskodawcy}
                         onChange={(e) => setWPeselWnioskodawcy(e.target.value)}
