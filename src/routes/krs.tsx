@@ -259,13 +259,13 @@ function KrsStrona() {
           <form onSubmit={handleSzukajStatusu} className="border border-border bg-surface p-6 font-serif shadow-sm">
             <h3 className="text-base font-bold text-primary">Sprawdzanie stanu sprawy rejestrowej</h3>
             <p className="mt-1 font-sans text-xs text-muted-foreground">
-              Wpisz sygnaturę akt sprawy (np. <code>VIII Ns-Rej.KRS 101/26</code>):
+              Wpisz sygnaturę akt sprawy (np. <code>IX KRS 001/26</code>):
             </p>
             <div className="mt-3 flex gap-2 font-sans">
               <input
                 type="text"
                 required
-                placeholder="np. VIII Ns-Rej.KRS 101/26"
+                placeholder="np. IX KRS 001/26"
                 value={szukanaSygnatura}
                 onChange={(e) => setSzukanaSygnatura(e.target.value)}
                 className="w-full border border-border bg-background px-3 py-2 text-xs font-mono"
@@ -593,11 +593,10 @@ function KrsStrona() {
                     </div>
                     <div>
                       <label className="mb-1 block font-bold uppercase text-muted-foreground">Numer PESEL / ID obywatela:</label>
-<input
-  type="text"
-  required
-  placeholder="np. 85041209123"
-/>
+                      <input
+                        type="text"
+                        required
+                        placeholder="np. 85041209123 lub ID postaci"
                         value={wPeselWnioskodawcy}
                         onChange={(e) => setWPeselWnioskodawcy(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5 font-mono"
