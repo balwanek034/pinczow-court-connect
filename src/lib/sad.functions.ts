@@ -66,7 +66,7 @@ const wniosekSchema = z.object({
   sposobReprezentacji: z.string().trim().min(2).max(2000),
   pkd: z.string().trim().min(2).max(3000),
   wnioskodawca: z.string().trim().min(3).max(160),
-  peselWnioskodawcy: z.string().trim().regex(/^\d{11}$/, "PESEL musi mieć 11 cyfr"),
+peselWnioskodawcy: z.string().trim().min(1, "Wpisz PESEL lub ID").max(20, "Maksymalnie 20 znaków"),
   kontakt: z.string().trim().min(3).max(160),
 });
 
