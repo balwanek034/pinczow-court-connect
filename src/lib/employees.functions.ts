@@ -13,6 +13,7 @@ export type Pracownik = {
   email: string;
   created_at: string;
   roles: Rola[];
+  zawieszony: boolean;
 };
 
 // Akceptuje zarówno zwykły login (np. admin, kowalski), jak i tradycyjny e-mail
@@ -80,14 +81,25 @@ export const listaPracownikow = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase as never, context.userId);
-    const [{ data: profiles, error: pErr }, { data: roles, error: rErr }] = await Promise.all([
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const [{ data: profiles, error: pErr }, { data: roles, error: rErr }, { data: authData }] = await Promise.all([
       context.supabase.from("profiles").select("id, full_name, stanowisko, email, created_at").order("created_at"),
       context.supabase.from("user_roles").select("user_id, role"),
+      supabaseAdmin.auth.admin.listUsers({ perPage: 1000 }),
     ]);
     if (pErr || rErr) throw new Error("Nie udało się pobrać listy pracowników.");
+
+    const zbanowani = new Set(
+      (authData?.users ?? [])
+        .filter((u) => u.banned_until && new Date(u.banned_until) > new Date())
+        .map((u) => u.id),
+    );
+
     return (profiles ?? []).map<Pracownik>((p) => ({
       ...p,
       roles: (roles ?? []).filter((r) => r.user_id === p.id).map((r) => r.role as Rola),
+      zawieszony: zbanowani.has(p.id),
     }));
   });
 
