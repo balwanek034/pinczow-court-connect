@@ -3,7 +3,20 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { CalendarDays, Gavel, LogOut, Megaphone, ShieldCheck, Mail, Building2, Check, Pencil, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Building2,
+  CalendarDays,
+  CheckCircle2,
+  FileText,
+  Gavel,
+  LogOut,
+  Mail,
+  Megaphone,
+  Pencil,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { useNoweZapytania } from "@/lib/zapytania-licznik";
 import { PageShell } from "@/components/court/PageShell";
 import { useWyloguj } from "@/components/court/UserMenu";
@@ -47,7 +60,6 @@ export const Route = createFileRoute("/_authenticated/panel")({
   component: Panel,
 });
 
-// Zamienia błąd z serwera na czytelny komunikat dla pracownika.
 function opisBledu(e: unknown): string {
   const msg = e instanceof Error ? e.message : "";
   try {
@@ -60,25 +72,44 @@ function opisBledu(e: unknown): string {
       }
     }
   } catch {
-    // zwykły komunikat tekstowy
+    // zwykły komunikat
   }
   return msg || "Nie udało się zapisać. Spróbuj ponownie.";
 }
 
 function Panel() {
-  const { profil, user, isAdmin, isPracownik, loading } = useAuth();
+  const { profil, isAdmin, isPracownik, loading } = useAuth();
   const wyloguj = useWyloguj();
   const noweZapytania = useNoweZapytania();
   const queryClient = useQueryClient();
 
   const [aktywnaZakladka, setAktywnaZakladka] = useState<"krs" | "wokanda" | "orzecznictwo" | "aktualnosci">("krs");
 
-  // Wspólne zachowanie po zapisie: odśwież wszystkie listy (panel i strony publiczne) i pokaż komunikat.
+  // STANY DLA URZĘDOWYCH MODALI SĄDOWYCH
+  const [modalPotwierdzenia, setModalPotwierdzenia] = useState<{
+    tytul: string;
+    podtytul?: string;
+    tresc: string;
+    typ: "danger" | "success" | "warning";
+    tekstAkcji: string;
+    akcja: () => void;
+  } | null>(null);
+
+  const [modalZwrotuKrs, setModalZwrotuKrs] = useState<{
+    id: string;
+    sygnatura: string;
+    nazwa: string;
+  } | null>(null);
+  const [powodZwrotuWpis, setPowodZwrotuWpis] = useState("");
+
   const odswiez = () => void queryClient.invalidateQueries({ queryKey: ["sad"] });
   const poZapisie = (komunikat: string, wyczysc?: () => void) => ({
     onSuccess: () => {
       odswiez();
       wyczysc?.();
+      setModalPotwierdzenia(null);
+      setModalZwrotuKrs(null);
+      setPowodZwrotuWpis("");
       toast.success(komunikat);
     },
     onError: (e: unknown) => toast.error(opisBledu(e)),
@@ -120,6 +151,7 @@ function Panel() {
     mutationFn: useServerFn(zatwierdzWniosekKrs),
     onSuccess: (wynik: { krs: string }) => {
       odswiez();
+      setModalPotwierdzenia(null);
       toast.success(`Wydano postanowienie o wpisie. Nadano numer KRS: ${wynik.krs}`);
     },
     onError: (e: unknown) => toast.error(opisBledu(e)),
@@ -352,18 +384,26 @@ function Panel() {
                       {w.status === "OCZEKUJE NA ROZPOZNANIE" && (
                         <>
                           <button
-                            onClick={() => zatwierdzMutation.mutate({ data: { id: w.id } })}
+                            onClick={() => {
+                              setModalPotwierdzenia({
+                                tytul: "Postanowienie o wpisie do KRS",
+                                podtytul: "VIII Wydział Gospodarczy Krajowego Rejestru Sądowego",
+                                tresc: `Czy wydać postanowienie o wpisie podmiotu „${w.nazwa}” (sygn. akt ${w.sygnatura}) do Krajowego Rejestru Sądowego? System automatycznie wygeneruje i nada podmiotowi urzędowy numer KRS.`,
+                                typ: "success",
+                                tekstAkcji: "Wydaj postanowienie o wpisie",
+                                akcja: () => zatwierdzMutation.mutate({ data: { id: w.id } }),
+                              });
+                            }}
                             disabled={zatwierdzMutation.isPending}
                             className="bg-emerald-700 px-3 py-1.5 font-bold uppercase text-white hover:bg-emerald-800 disabled:opacity-50"
                           >
                             Wydaj postanowienie o wpisie
                           </button>
+
                           <button
                             onClick={() => {
-                              const powod = prompt("Podaj przyczynę zwrotu wniosku (braki formalne / opłata):");
-                              if (powod && powod.trim().length >= 5) {
-                                zwrocMutation.mutate({ data: { id: w.id, powod: powod.trim() } });
-                              }
+                              setPowodZwrotuWpis("");
+                              setModalZwrotuKrs({ id: w.id, sygnatura: w.sygnatura, nazwa: w.nazwa });
                             }}
                             disabled={zwrocMutation.isPending}
                             className="border border-border bg-background px-3 py-1.5 font-bold uppercase text-amber-700 hover:bg-muted"
@@ -372,12 +412,18 @@ function Panel() {
                           </button>
                         </>
                       )}
+
                       {isAdmin && (
                         <button
                           onClick={() => {
-                            if (confirm(`Usunąć wniosek ${w.sygnatura}?`)) {
-                              usunWniosekMutation.mutate({ data: { id: w.id } });
-                            }
+                            setModalPotwierdzenia({
+                              tytul: "Usunięcie wniosku z ewidencji",
+                              podtytul: "Czynność administracyjna",
+                              tresc: `Czy na pewno trwale usunąć wniosek ${w.sygnatura} podmiotu „${w.nazwa}” z ewidencji sądowej?`,
+                              typ: "danger",
+                              tekstAkcji: "Usuń z ewidencji",
+                              akcja: () => usunWniosekMutation.mutate({ data: { id: w.id } }),
+                            });
                           }}
                           className="text-red-600 hover:underline px-2 py-1"
                         >
@@ -474,9 +520,14 @@ function Panel() {
                   {isAdmin && (
                     <button
                       onClick={() => {
-                        if (confirm(`Wykreślić firmę ${p.nazwa} (KRS ${p.krs}) z rejestru?`)) {
-                          usunPodmiotMutation.mutate({ data: { id: p.id } });
-                        }
+                        setModalPotwierdzenia({
+                          tytul: "Wykreślenie podmiotu z rejestru KRS",
+                          podtytul: "Postanowienie Sądu Rejonowego",
+                          tresc: `Czy wydać postanowienie o wykreśleniu podmiotu „${p.nazwa}” (numer KRS: ${p.krs}) z rejestru przedsiębiorców? Podmiot przestanie figurować jako aktywny.`,
+                          typ: "danger",
+                          tekstAkcji: "Wykreśl z KRS",
+                          akcja: () => usunPodmiotMutation.mutate({ data: { id: p.id } }),
+                        });
                       }}
                       className="text-red-600 hover:underline"
                     >
@@ -658,9 +709,14 @@ function Panel() {
                     {isAdmin && (
                       <button
                         onClick={() => {
-                          if (confirm(`Usunąć sprawę ${w.sygnatura} z wokandy?`)) {
-                            usunWokandeMutation.mutate({ data: { id: w.id } });
-                          }
+                          setModalPotwierdzenia({
+                            tytul: "Zdjęcie sprawy z wokandy",
+                            podtytul: "Postępowanie sądowe",
+                            tresc: `Czy zdjąć sprawę o sygnaturze ${w.sygnatura} wyznaczoną na ${w.data} (${w.godzina}) z publicznej wokandy sądu?`,
+                            typ: "danger",
+                            tekstAkcji: "Zdejmij z wokandy",
+                            akcja: () => usunWokandeMutation.mutate({ data: { id: w.id } }),
+                          });
                         }}
                         className="text-red-600 hover:underline"
                       >
@@ -857,9 +913,14 @@ function Panel() {
                     {isAdmin && (
                       <button
                         onClick={() => {
-                          if (confirm(`Usunąć orzeczenie ${o.sygnatura}?`)) {
-                            usunOrzeczenieMutation.mutate({ data: { id: o.id } });
-                          }
+                          setModalPotwierdzenia({
+                            tytul: "Usunięcie orzeczenia z bazy",
+                            podtytul: "Publikator orzecznictwa sądu",
+                            tresc: `Czy na pewno usunąć orzeczenie ${o.sygnatura} (${o.rodzaj} z dnia ${o.data_orzeczenia}) z publicznego portalu sądu?`,
+                            typ: "danger",
+                            tekstAkcji: "Usuń orzeczenie",
+                            akcja: () => usunOrzeczenieMutation.mutate({ data: { id: o.id } }),
+                          });
                         }}
                         className="text-red-600 hover:underline"
                       >
@@ -988,9 +1049,14 @@ function Panel() {
                     {isAdmin && (
                       <button
                         onClick={() => {
-                          if (confirm(`Usunąć ogłoszenie „${a.tytul}”?`)) {
-                            usunAktualnoscMutation.mutate({ data: { id: a.id } });
-                          }
+                          setModalPotwierdzenia({
+                            tytul: "Usunięcie ogłoszenia sądu",
+                            podtytul: "Tablica ogłoszeń i aktualności",
+                            tresc: `Czy na pewno usunąć ogłoszenie „${a.tytul}” ze strony głównej i tablicy ogłoszeń?`,
+                            typ: "danger",
+                            tekstAkcji: "Usuń ogłoszenie",
+                            akcja: () => usunAktualnoscMutation.mutate({ data: { id: a.id } }),
+                          });
                         }}
                         className="text-red-600 hover:underline"
                       >
@@ -1000,6 +1066,142 @@ function Panel() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* --- URZĘDOWE OKNO 1: ZARZĄDZENIE O ZWROCIE WNIOSKU KRS --- */}
+      {modalZwrotuKrs && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-lg border border-border bg-surface p-6 shadow-2xl">
+            <div className="mb-4 flex items-start justify-between border-b border-border pb-3">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Sąd Rejonowy Poznań – Stare Miasto w Poznaniu · VIII Wydział Gospodarczy KRS
+                </div>
+                <h3 className="font-serif text-lg font-bold text-primary flex items-center gap-2">
+                  <FileText className="h-4 w-4" /> Zarządzenie o zwrocie wniosku KRS
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalZwrotuKrs(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mb-4 border-l-2 border-primary bg-muted/40 p-3 text-xs space-y-1">
+              <div>Sygnatura akt: <strong className="font-mono text-primary">{modalZwrotuKrs.sygnatura}</strong></div>
+              <div>Podmiot: <strong>{modalZwrotuKrs.nazwa}</strong></div>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (powodZwrotuWpis.trim().length < 5) {
+                  toast.error("Wpisz uzasadnienie zwrotu (minimum 5 znaków).");
+                  return;
+                }
+                zwrocMutation.mutate({ data: { id: modalZwrotuKrs.id, powod: powodZwrotuWpis.trim() } });
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-primary">
+                  Przyczyna zarządzenia zwrotu (braki formalne / opłata / błędy):
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={powodZwrotuWpis}
+                  onChange={(e) => setPowodZwrotuWpis(e.target.value)}
+                  placeholder="np. Brak uiszczenia opłaty sądowej od wniosku o wpis do rejestru przedsiębiorców lub niekompletny skład zarządu..."
+                  className="w-full border border-border bg-background p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary font-serif"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 border-t border-border pt-4">
+                <button
+                  type="button"
+                  onClick={() => setModalZwrotuKrs(null)}
+                  className="border border-border bg-background px-4 py-2 text-xs font-bold uppercase text-muted-foreground hover:bg-muted"
+                >
+                  Anuluj
+                </button>
+                <button
+                  type="submit"
+                  disabled={zwrocMutation.isPending}
+                  className="bg-amber-700 px-5 py-2 text-xs font-bold uppercase tracking-wide text-white hover:bg-amber-800 disabled:opacity-60"
+                >
+                  {zwrocMutation.isPending ? "Zapisywanie…" : "Zarządź zwrot wniosku"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* --- URZĘDOWE OKNO 2: POTWIERDZENIE AKCJI SĄDOWYCH --- */}
+      {modalPotwierdzenia && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md border border-border bg-surface p-6 shadow-2xl">
+            <div className="mb-4 flex items-start justify-between border-b border-border pb-3">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {modalPotwierdzenia.podtytul || "Sąd Rejonowy Poznań – Stare Miasto w Poznaniu"}
+                </div>
+                <h3 className="font-serif text-lg font-bold text-primary flex items-center gap-2">
+                  {modalPotwierdzenia.typ === "success" ? (
+                    <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                  ) : (
+                    <AlertTriangle className="h-5 w-5 text-amber-600" />
+                  )}
+                  {modalPotwierdzenia.tytul}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalPotwierdzenia(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <p className="mb-6 text-xs leading-relaxed text-foreground">{modalPotwierdzenia.tresc}</p>
+
+            <div className="flex justify-end gap-2 border-t border-border pt-4">
+              <button
+                type="button"
+                onClick={() => setModalPotwierdzenia(null)}
+                className="border border-border bg-background px-4 py-2 text-xs font-bold uppercase text-muted-foreground hover:bg-muted"
+              >
+                Anuluj
+              </button>
+              <button
+                type="button"
+                onClick={() => modalPotwierdzenia.akcja()}
+                disabled={
+                  zatwierdzMutation.isPending ||
+                  usunWniosekMutation.isPending ||
+                  usunPodmiotMutation.isPending ||
+                  usunWokandeMutation.isPending ||
+                  usunOrzeczenieMutation.isPending ||
+                  usunAktualnoscMutation.isPending
+                }
+                className={`px-5 py-2 text-xs font-bold uppercase tracking-wide text-white disabled:opacity-60 ${
+                  modalPotwierdzenia.typ === "danger"
+                    ? "bg-destructive hover:bg-destructive/90"
+                    : modalPotwierdzenia.typ === "success"
+                    ? "bg-emerald-700 hover:bg-emerald-800"
+                    : "bg-amber-700 hover:bg-amber-800"
+                }`}
+              >
+                {modalPotwierdzenia.tekstAkcji}
+              </button>
             </div>
           </div>
         </div>
