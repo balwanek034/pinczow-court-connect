@@ -3,10 +3,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Gavel, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
+import { Ban, CheckCircle, Gavel, KeyRound, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
 import { PageShell } from "@/components/court/PageShell";
 import { NAZWY_ROL, useAuth, type Rola } from "@/hooks/useAuth";
-import { dodajPracownika, listaPracownikow, usunPracownika, zmienRole } from "@/lib/employees.functions";
+import {
+  dodajPracownika,
+  listaPracownikow,
+  przelaczZawieszenieKonta,
+  resetujHasloPracownika,
+  usunPracownika,
+  zmienRole,
+} from "@/lib/employees.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -57,6 +64,8 @@ function AdminTresc() {
   const dodaj = useServerFn(dodajPracownika);
   const zmien = useServerFn(zmienRole);
   const usun = useServerFn(usunPracownika);
+  const resetHaslaFn = useServerFn(resetujHasloPracownika);
+  const zawieszenieFn = useServerFn(przelaczZawieszenieKonta);
 
   // --- PRACOWNICY ---
   const { data: lista = [], isLoading } = useQuery({ queryKey: ["pracownicy"], queryFn: () => pobierz() });
@@ -75,6 +84,21 @@ function AdminTresc() {
     mutationFn: (userId: string) => usun({ data: { userId } }),
     onSuccess: () => {
       toast.success("Konto zostało usunięte.");
+      void odswiez();
+    },
+    onError: (e) => toast.error(komunikat(e)),
+  });
+
+  const resetowanie = useMutation({
+    mutationFn: (v: { userId: string; noweHaslo: string }) => resetHaslaFn({ data: v }),
+    onSuccess: () => toast.success("Hasło pracownika zostało zmienione."),
+    onError: (e) => toast.error(komunikat(e)),
+  });
+
+  const zawieszanie = useMutation({
+    mutationFn: (v: { userId: string; zawieszone: boolean }) => zawieszenieFn({ data: v }),
+    onSuccess: (_, v) => {
+      toast.success(v.zawieszone ? "Konto zostało zawieszone." : "Konto zostało odwieszone.");
       void odswiez();
     },
     onError: (e) => toast.error(komunikat(e)),
@@ -219,32 +243,26 @@ function AdminTresc() {
               {!wczytywanieSedziow && sedziowie.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-3 py-4 text-center text-muted-foreground">
-                    Brak wpisów w wykazie. Dodaj pierwszą osobę formularzem poniżej.
+                    Brak sędziów i asesorów w wykazie.
                   </td>
                 </tr>
               )}
               {sedziowie.map((s) => (
-                <tr key={s.id} className="border-t border-border hover:bg-muted/30">
-                  <td className="px-3 py-2 text-center text-xs font-mono text-muted-foreground">{s.kolejnosc}</td>
+                <tr key={s.id} className="border-t border-border">
+                  <td className="px-3 py-2 text-center font-mono text-xs text-muted-foreground">{s.kolejnosc}</td>
                   <td className="px-3 py-2 font-bold">{s.imie_nazwisko}</td>
-                  <td className="px-3 py-2">
-                    <span
-                      className={`inline-block rounded px-2 py-0.5 text-xs uppercase font-medium ${
-                        s.rodzaj === "sedzia" ? "bg-primary/10 text-primary" : "bg-accent/20 text-accent-foreground"
-                      }`}
-                    >
-                      {s.rodzaj === "sedzia" ? "Sędzia" : "Asesor sądowy"}
+                  <td className="px-3 py-2 text-xs uppercase">
+                    <span className={s.rodzaj === "sedzia" ? "font-bold text-primary" : "text-muted-foreground"}>
+                      {s.rodzaj === "sedzia" ? "Sędzia" : "Asesor"}
                     </span>
                   </td>
-                  <td className="px-3 py-2">{s.funkcja || "—"}</td>
-                  <td className="px-3 py-2">{s.wydzial || "—"}</td>
+                  <td className="px-3 py-2 text-xs text-muted-foreground">{s.funkcja || "—"}</td>
+                  <td className="px-3 py-2 text-xs">{s.wydzial || "—"}</td>
                   <td className="px-3 py-2 text-right">
                     <button
                       disabled={usuwanieSedziego.isPending}
                       onClick={() => {
-                        if (confirm(`Usunąć ${s.imie_nazwisko} z wykazu?`)) {
-                          usuwanieSedziego.mutate(s.id);
-                        }
+                        if (confirm(`Usunąć ${s.imie_nazwisko} z wykazu?`)) usuwanieSedziego.mutate(s.id);
                       }}
                       className="inline-flex items-center gap-1 px-2 py-1 text-xs text-destructive hover:underline disabled:opacity-40"
                     >
@@ -258,16 +276,14 @@ function AdminTresc() {
         </div>
 
         {/* Formularz dodawania sędziego */}
-        <h3 className="mb-3 font-serif text-sm font-bold uppercase tracking-wide text-primary">
-          Dodaj sędziego lub asesora do wykazu
-        </h3>
-        <form onSubmit={onSubmitSedzia} className="grid gap-3 rounded border border-border/60 bg-muted/20 p-4 sm:grid-cols-3">
-          <label className="text-xs font-bold uppercase text-primary sm:col-span-2">
-            Imię i nazwisko (z tytułem)
+        <h3 className="mb-3 font-serif text-sm font-bold uppercase text-primary">Dodaj sędziego lub asesora</h3>
+        <form onSubmit={onSubmitSedzia} className="grid gap-4 bg-muted/30 p-4 sm:grid-cols-3">
+          <label className="text-xs font-bold uppercase text-primary">
+            Imię i nazwisko *
             <input
               type="text"
               required
-              placeholder="np. SSR Jan Kowalski"
+              placeholder="np. Jan Kowalski"
               value={sedziaForm.imie_nazwisko}
               onChange={(e) => setSedziaForm((f) => ({ ...f, imie_nazwisko: e.target.value }))}
               className="mt-1 block w-full border border-input bg-surface px-3 py-2 text-sm font-normal normal-case text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
@@ -275,7 +291,7 @@ function AdminTresc() {
           </label>
 
           <label className="text-xs font-bold uppercase text-primary">
-            Stanowisko (rodzaj)
+            Stanowisko *
             <select
               value={sedziaForm.rodzaj}
               onChange={(e) => setSedziaForm((f) => ({ ...f, rodzaj: e.target.value }))}
@@ -385,15 +401,61 @@ function AdminTresc() {
                       </select>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-right">
+                  <td className="px-3 py-2 text-right space-x-2">
                     <button
+                      type="button"
+                      disabled={ja || resetowanie.isPending}
+                      onClick={() => {
+                        const haslo = prompt(`Podaj nowe hasło dla: ${p.full_name || czystyLogin} (min. 8 znaków):`);
+                        if (haslo && haslo.trim().length >= 8) {
+                          resetowanie.mutate({ userId: p.id, noweHaslo: haslo.trim() });
+                        } else if (haslo !== null) {
+                          toast.error("Hasło musi mieć co najmniej 8 znaków.");
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:opacity-40"
+                      title="Zresetuj hasło"
+                    >
+                      <KeyRound className="h-3.5 w-3.5" /> Hasło
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={ja || zawieszanie.isPending}
+                      onClick={() => {
+                        if (confirm(`Zablokować dostęp do systemu dla pracownika: ${p.full_name || czystyLogin}?`)) {
+                          zawieszanie.mutate({ userId: p.id, zawieszone: true });
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-xs text-amber-700 hover:underline disabled:opacity-40"
+                      title="Zawieś konto"
+                    >
+                      <Ban className="h-3.5 w-3.5" /> Zawieś
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={ja || zawieszanie.isPending}
+                      onClick={() => {
+                        if (confirm(`Odblokować konto dla: ${p.full_name || czystyLogin}?`)) {
+                          zawieszanie.mutate({ userId: p.id, zawieszone: false });
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-xs text-emerald-700 hover:underline disabled:opacity-40"
+                      title="Odwieś konto"
+                    >
+                      <CheckCircle className="h-3.5 w-3.5" /> Odwieś
+                    </button>
+
+                    <button
+                      type="button"
                       disabled={ja || usuwanie.isPending}
                       onClick={() => {
                         if (confirm(`Usunąć konto: ${p.full_name || czystyLogin}?`)) usuwanie.mutate(p.id);
                       }}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs text-destructive hover:underline disabled:opacity-40 disabled:no-underline"
+                      className="inline-flex items-center gap-1 text-xs text-destructive hover:underline disabled:opacity-40"
                     >
-                      <Trash2 className="h-4 w-4" /> Usuń
+                      <Trash2 className="h-3.5 w-3.5" /> Usuń
                     </button>
                   </td>
                 </tr>
