@@ -58,21 +58,38 @@ const podmiotSchema = z.object({
 const wniosekSchema = z.object({
   nazwa: z.string().trim().min(3).max(300),
   formaPrawna: z.string().trim().min(2).max(160),
+  miejscowosc: z.string().trim().min(2).max(100),
   adres: z.string().trim().min(3).max(300),
-  miejscowosc: z.string().trim().min(2).max(120),
   kapital: z.string().trim().min(1).max(100),
   zarzad: z.string().trim().min(2).max(2000),
   sposobReprezentacji: z.string().trim().min(2).max(2000),
-  pkd: z.string().trim().min(2).max(3000),
-  wnioskodawca: z.string().trim().min(3).max(160),
-peselWnioskodawcy: z.string().trim().min(1, "Wpisz PESEL lub ID").max(20, "Maksymalnie 20 znaków"),
-  kontakt: z.string().trim().min(3).max(160),
+  pkd: z.string().trim().min(2).max(4000),
+  wnioskodawca: z.string().trim().min(3).max(200),
+  peselWnioskodawcy: z.string().trim().min(1, "Wpisz PESEL lub ID postaci").max(20),
+  kontakt: z.string().trim().min(3).max(200),
 });
 
-export const pobierzAktualnosci = createServerFn({ method: "GET" }).handler(() => listaAktualnosci());
-export const pobierzOrzeczenia = createServerFn({ method: "GET" }).handler(() => listaOrzeczen());
-export const pobierzWokande = createServerFn({ method: "GET" }).handler(() => listaWokandy());
-export const pobierzPodmiotyKrs = createServerFn({ method: "GET" }).handler(() => listaPodmiotowKrs());
+/* ---------------- PUBLICZNE ODCZYTY ---------------- */
+
+export const pobierzAktualnosci = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return listaAktualnosci(supabaseAdmin);
+});
+
+export const pobierzOrzeczenia = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return listaOrzeczen(supabaseAdmin);
+});
+
+export const pobierzWokande = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return listaWokandy(supabaseAdmin);
+});
+
+export const pobierzPodmiotyKrs = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return listaPodmiotowKrs(supabaseAdmin);
+});
 
 export const zlozWniosekKrs = createServerFn({ method: "POST" })
   .inputValidator((value: unknown) => wniosekSchema.parse(value))
@@ -83,8 +100,8 @@ export const zlozWniosekKrs = createServerFn({ method: "POST" })
       .insert({
         nazwa: data.nazwa.toUpperCase(),
         forma_prawna: data.formaPrawna,
+        miejscowosc: data.miejscowosc,
         adres: data.adres,
-        miejscowosc: data.miejscowosc.toUpperCase(),
         kapital: data.kapital,
         zarzad: data.zarzad,
         sposob_reprezentacji: data.sposobReprezentacji,
@@ -96,45 +113,44 @@ export const zlozWniosekKrs = createServerFn({ method: "POST" })
       .select("*")
       .single();
 
-    if (error || !row) throw new Error("Nie udało się złożyć wniosku. Spróbuj ponownie.");
+    if (error || !row) throw new Error("Nie udało się zarejestrować wniosku.");
     return mapWniosek(row);
   });
 
-export const sprawdzStatusWnioskuKrs = createServerFn({ method: "POST" })
-  .inputValidator((value: unknown) =>
-    z.object({ sygnatura: z.string().trim().min(8).max(80) }).parse(value),
-  )
-  .handler(async ({ data }): Promise<PublicznyStatusWnioskuKRS | null> => {
+export const sprawdzStatusWnioskuKrs = createServerFn({ method: "GET" })
+  .inputValidator((value: unknown) => z.object({ sygnatura: z.string().trim().min(3).max(80) }).parse(value))
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row, error } = await supabaseAdmin
+    const clean = data.sygnatura.replace(/\s+/g, " ").trim().toUpperCase();
+    const { data: row } = await supabaseAdmin
       .from("krs_wnioski")
-      .select("sygnatura, data_wplywu, nazwa, status, krs_nadany, uzasadnienie_decyzji")
-      .eq("sygnatura", data.sygnatura)
+      .select("sygnatura, nazwa, status, data_wplywu, krs_nadany, uzasadnienie_decyzji")
+      .ilike("sygnatura", clean)
       .maybeSingle();
-    if (error) throw new Error("Nie udało się sprawdzić stanu sprawy.");
+
     if (!row) return null;
     return {
       sygnatura: row.sygnatura,
-      dataWplywu: row.data_wplywu,
       nazwa: row.nazwa,
-      status: row.status as PublicznyStatusWnioskuKRS["status"],
+      status: row.status as PublicznyStatusWnioskuKRS,
+      dataWplywu: row.data_wplywu,
       krsNadany: row.krs_nadany,
-      uzasadnienieDecyzji: row.uzasadnienie_decyzji,
+      uzasadnienie: row.uzasadnienie_decyzji,
     };
   });
 
-export const pobierzWnioskiKrs = createServerFn({ method: "GET" })
+/* ---------------- OPERACJE PRACOWNIKÓW I ADMINISTRATORA ---------------- */
+
+export const pobierzWnioskiKrsPracownik = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertPracownik(context.supabase, context.userId);
-    const { data, error } = await context.supabase
+    const { data: rows, error } = await context.supabase
       .from("krs_wnioski")
       .select("*")
-      .order("created_at", { ascending: false })
-      .order("id")
-      .limit(200);
-    if (error) throw new Error("Nie udało się pobrać wniosków KRS.");
-    return (data ?? []).map(mapWniosek);
+      .order("created_at", { ascending: false });
+    if (error) throw new Error("Nie udało się pobrać listy wniosków KRS.");
+    return (rows ?? []).map(mapWniosek);
   });
 
 export const dodajAktualnosc = createServerFn({ method: "POST" })
@@ -142,9 +158,34 @@ export const dodajAktualnosc = createServerFn({ method: "POST" })
   .inputValidator((value: unknown) => aktualnoscSchema.parse(value))
   .handler(async ({ data, context }) => {
     await assertPracownik(context.supabase, context.userId);
-    const { data: row, error } = await context.supabase.from("aktualnosci").insert(data).select("*").single();
-    if (error || !row) throw new Error("Nie udało się opublikować ogłoszenia.");
+    const { data: row, error } = await context.supabase
+      .from("aktualnosci")
+      .insert({
+        tytul: data.tytul,
+        kategoria: data.kategoria,
+        skrot: data.skrot,
+        autor_id: context.userId,
+      })
+      .select("*")
+      .single();
+    if (error || !row) throw new Error("Nie udało się zapisać ogłoszenia.");
     return mapAktualnosc(row);
+  });
+
+export const edytujAktualnosc = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => idSchema.extend({
+    tytul: z.string().trim().min(3).max(240),
+    kategoria: z.string().trim().min(2).max(80),
+    skrot: z.string().trim().min(3).max(10_000),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertPracownik(context.supabase as never, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { id, ...reszta } = data;
+    const { error } = await supabaseAdmin.from("aktualnosci").update(reszta).eq("id", id);
+    if (error) throw new Error("Błąd zapisu edycji ogłoszenia.");
+    return { ok: true };
   });
 
 export const usunAktualnosc = createServerFn({ method: "POST" })
@@ -164,11 +205,42 @@ export const dodajOrzeczenie = createServerFn({ method: "POST" })
     await assertPracownik(context.supabase, context.userId);
     const { data: row, error } = await context.supabase
       .from("orzeczenia")
-      .insert({ ...data, status_prawomocnosci: "PRAWOMOCNE" })
+      .insert({
+        sygnatura: data.sygnatura,
+        data_orzeczenia: data.data_orzeczenia,
+        wydzial: data.wydzial,
+        rodzaj: data.rodzaj,
+        sedzia: data.sedzia,
+        przedmiot: data.przedmiot,
+        sentencja: data.sentencja,
+        uzasadnienie: data.uzasadnienie,
+        autor_id: context.userId,
+      })
       .select("*")
       .single();
-    if (error || !row) throw new Error("Nie udało się opublikować orzeczenia.");
+    if (error || !row) throw new Error("Nie udało się zapisać orzeczenia.");
     return mapOrzeczenie(row);
+  });
+
+export const edytujOrzeczenie = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => idSchema.extend({
+    sygnatura: z.string().trim().min(3).max(80),
+    data_orzeczenia: z.string().trim().min(3).max(100),
+    wydzial: z.string().trim().min(2).max(120),
+    rodzaj: z.enum(["Wyrok", "Postanowienie"]),
+    sedzia: z.string().trim().min(2).max(240),
+    przedmiot: z.string().trim().min(3).max(500),
+    sentencja: z.string().trim().min(3).max(30_000),
+    uzasadnienie: z.string().trim().max(100_000).default(""),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertPracownik(context.supabase as never, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { id, ...reszta } = data;
+    const { error } = await supabaseAdmin.from("orzeczenia").update(reszta).eq("id", id);
+    if (error) throw new Error("Błąd zapisu edycji orzeczenia.");
+    return { ok: true };
   });
 
 export const usunOrzeczenie = createServerFn({ method: "POST" })
@@ -186,9 +258,42 @@ export const dodajWokande = createServerFn({ method: "POST" })
   .inputValidator((value: unknown) => wokandaSchema.parse(value))
   .handler(async ({ data, context }) => {
     await assertPracownik(context.supabase, context.userId);
-    const { data: row, error } = await context.supabase.from("wokanda").insert(data).select("*").single();
-    if (error || !row) throw new Error("Nie udało się dodać sprawy do wokandy.");
+    const { data: row, error } = await context.supabase
+      .from("wokanda")
+      .insert({
+        sygnatura: data.sygnatura,
+        data: data.data,
+        godzina: data.godzina,
+        sala: data.sala,
+        wydzial: data.wydzial,
+        przewodniczacy: data.przewodniczacy,
+        rodzaj_sprawy: data.rodzaj_sprawy,
+        autor_id: context.userId,
+      })
+      .select("*")
+      .single();
+    if (error || !row) throw new Error("Nie udało się zapisać sprawy na wokandzie.");
     return mapWokanda(row);
+  });
+
+export const edytujWokande = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => idSchema.extend({
+    sygnatura: z.string().trim().min(3).max(80),
+    data: z.string().date(),
+    godzina: z.string().regex(/^\d{2}:\d{2}/),
+    sala: z.string().trim().min(1).max(100),
+    wydzial: z.string().trim().min(2).max(120),
+    przewodniczacy: z.string().trim().min(2).max(240),
+    rodzaj_sprawy: z.string().trim().min(2).max(500),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertPracownik(context.supabase as never, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { id, ...reszta } = data;
+    const { error } = await supabaseAdmin.from("wokanda").update(reszta).eq("id", id);
+    if (error) throw new Error("Błąd zapisu edycji wokandy.");
+    return { ok: true };
   });
 
 export const usunWokande = createServerFn({ method: "POST" })
