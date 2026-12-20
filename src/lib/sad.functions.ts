@@ -1,8 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertAdmin, assertPracownik } from "@/lib/sad-auth.server";
 import {
   listaAktualnosci,
   listaOrzeczen,
@@ -69,16 +68,6 @@ const wniosekSchema = z.object({
 peselWnioskodawcy: z.string().trim().min(1, "Wpisz PESEL lub ID").max(20, "Maksymalnie 20 znaków"),
   kontakt: z.string().trim().min(3).max(160),
 });
-
-async function assertPracownik(supabase: SupabaseClient<Database>, userId: string) {
-  const [pracownik, admin] = await Promise.all([
-    supabase.rpc("has_role", { _user_id: userId, _role: "pracownik" }),
-    supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
-  ]);
-  if (pracownik.error || admin.error || (!pracownik.data && !admin.data)) {
-    throw new Error("Brak uprawnień pracownika sądu.");
-  }
-}
 
 export const pobierzAktualnosci = createServerFn({ method: "GET" }).handler(() => listaAktualnosci());
 export const pobierzOrzeczenia = createServerFn({ method: "GET" }).handler(() => listaOrzeczen());
@@ -162,7 +151,7 @@ export const usunAktualnosc = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => idSchema.parse(value))
   .handler(async ({ data, context }) => {
-    await assertPracownik(context.supabase, context.userId);
+    await assertAdmin(context.supabase, context.userId);
     const { error } = await context.supabase.from("aktualnosci").delete().eq("id", data.id);
     if (error) throw new Error("Nie udało się usunąć ogłoszenia.");
     return { ok: true };
@@ -186,7 +175,7 @@ export const usunOrzeczenie = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => idSchema.parse(value))
   .handler(async ({ data, context }) => {
-    await assertPracownik(context.supabase, context.userId);
+    await assertAdmin(context.supabase, context.userId);
     const { error } = await context.supabase.from("orzeczenia").delete().eq("id", data.id);
     if (error) throw new Error("Nie udało się usunąć orzeczenia.");
     return { ok: true };
@@ -206,7 +195,7 @@ export const usunWokande = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => idSchema.parse(value))
   .handler(async ({ data, context }) => {
-    await assertPracownik(context.supabase, context.userId);
+    await assertAdmin(context.supabase, context.userId);
     const { error } = await context.supabase.from("wokanda").delete().eq("id", data.id);
     if (error) throw new Error("Nie udało się usunąć sprawy z wokandy.");
     return { ok: true };
@@ -216,7 +205,7 @@ export const dodajPodmiotKrs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => podmiotSchema.parse(value))
   .handler(async ({ data, context }) => {
-    await assertPracownik(context.supabase, context.userId);
+    await assertAdmin(context.supabase, context.userId);
     const { data: row, error } = await context.supabase
       .from("krs_podmioty")
       .insert({
@@ -239,7 +228,7 @@ export const usunPodmiotKrs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => idSchema.parse(value))
   .handler(async ({ data, context }) => {
-    await assertPracownik(context.supabase, context.userId);
+    await assertAdmin(context.supabase, context.userId);
     const { error } = await context.supabase.from("krs_podmioty").delete().eq("id", data.id);
     if (error) throw new Error("Nie udało się wykreślić podmiotu.");
     return { ok: true };
@@ -276,7 +265,7 @@ export const usunWniosekKrs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => idSchema.parse(value))
   .handler(async ({ data, context }) => {
-    await assertPracownik(context.supabase, context.userId);
+    await assertAdmin(context.supabase, context.userId);
     const { error } = await context.supabase.from("krs_wnioski").delete().eq("id", data.id);
     if (error) throw new Error("Nie udało się usunąć wniosku z ewidencji.");
     return { ok: true };

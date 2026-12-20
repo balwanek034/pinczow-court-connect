@@ -12,4 +12,5 @@
 - [x] Własny KRS: publiczna wyszukiwarka i szczegóły wpisów, zarządzanie przez pracowników
 - [x] Wspólna baza dla aktualności, orzeczeń, wokandy, KRS i wniosków KRS (zamiast pamięci jednej przeglądarki)
 - [x] Podmiana zdjęcia budynku, na którym nadal widnieje nazwa Pińczowa
+- [x] Usuwanie, wykreślanie i bezpośrednie wpisy do KRS tylko dla administratora; pracownik dodaje treści i rozpatruje wnioski
 - [ ] Prawdziwe nazwiska kierownictwa (czeka na dane od użytkownika)

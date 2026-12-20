@@ -370,18 +370,20 @@ function Panel() {
                     </div>
                   )}
 
-                  <div className="mt-2 text-right">
-                    <button
-                      onClick={() => {
-                        if (confirm("Usunąć ten wniosek z ewidencji?")) {
-                          usunWniosekMutation.mutate({ data: { id: w.id } });
-                        }
-                      }}
-                      className="text-[11px] text-red-600 hover:underline"
-                    >
-                      Usuń z ewidencji
-                    </button>
-                  </div>
+                  {isAdmin && (
+                    <div className="mt-2 text-right">
+                      <button
+                        onClick={() => {
+                          if (confirm("Usunąć ten wniosek z ewidencji?")) {
+                            usunWniosekMutation.mutate({ data: { id: w.id } });
+                          }
+                        }}
+                        className="text-[11px] text-red-600 hover:underline"
+                      >
+                        Usuń z ewidencji
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
 
@@ -393,10 +395,11 @@ function Panel() {
             </div>
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              dodajPodmiotMutation.mutate({
+          {isAdmin && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                dodajPodmiotMutation.mutate({
                 data: {
                   nazwa: krsNazwa.trim(),
                   formaPrawna: krsForma,
@@ -449,12 +452,19 @@ function Panel() {
                 <input required minLength={2} value={krsZarzad} onChange={(e) => setKrsZarzad(e.target.value)} placeholder="np. Jan Kowalski – Prezes Zarządu" className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
               </label>
             </div>
-            <div className="mt-4 text-right">
-              <button type="submit" disabled={dodajPodmiotMutation.isPending} className="bg-primary px-4 py-2 font-bold uppercase text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
-                Wpisz do KRS
-              </button>
-            </div>
-          </form>
+              <div className="mt-4 text-right">
+                <button type="submit" disabled={dodajPodmiotMutation.isPending} className="bg-primary px-4 py-2 font-bold uppercase text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
+                  Wpisz do KRS
+                </button>
+              </div>
+            </form>
+          )}
+
+          {!isAdmin && (
+            <p className="border border-border bg-surface p-4 text-xs text-muted-foreground">
+              Bezpośrednie wpisy do KRS oraz wykreślanie podmiotów są dostępne wyłącznie dla administratora.
+            </p>
+          )}
 
           <div className="border border-border bg-surface p-4 text-xs">
             <h4 className="mb-3 font-serif font-bold text-primary">Zarejestrowane podmioty w KRS ({krsPodmioty.length})</h4>
@@ -465,14 +475,16 @@ function Panel() {
                     <span className="mr-2 font-mono font-bold text-primary">KRS {p.krs}</span>
                     <span>{p.nazwa} · {p.formaPrawna} · wpis z dnia {p.dataRejestracji}</span>
                   </div>
-                  <button
-                    onClick={() => {
-                      if (confirm(`Wykreślić podmiot ${p.nazwa} z rejestru?`)) usunPodmiotMutation.mutate({ data: { id: p.id } });
-                    }}
-                    className="shrink-0 text-red-600 hover:underline"
-                  >
-                    Wykreśl
-                  </button>
+                  {isAdmin && (
+                    <button
+                      onClick={() => {
+                        if (confirm(`Wykreślić podmiot ${p.nazwa} z rejestru?`)) usunPodmiotMutation.mutate({ data: { id: p.id } });
+                      }}
+                      className="shrink-0 text-red-600 hover:underline"
+                    >
+                      Wykreśl
+                    </button>
+                  )}
                 </div>
               ))}
               {krsPodmioty.length === 0 && <p className="py-4 text-center text-muted-foreground">Brak podmiotów w rejestrze.</p>}
@@ -602,12 +614,14 @@ function Panel() {
                     <span className="font-bold text-primary mr-2">{w.sygnatura}</span>
                     <span>{w.data} ({w.godzina}), {w.sala} · {w.przewodniczacy} ({w.rodzaj_sprawy})</span>
                   </div>
-                  <button
-                    onClick={() => usunWokandeMutation.mutate({ data: { id: w.id } })}
-                    className="text-red-600 hover:underline"
-                  >
-                    Usuń
-                  </button>
+                  {isAdmin && (
+                    <button
+                      onClick={() => usunWokandeMutation.mutate({ data: { id: w.id } })}
+                      className="text-red-600 hover:underline"
+                    >
+                      Usuń
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -749,12 +763,14 @@ function Panel() {
                     <span className="font-bold text-primary mr-2">{o.sygnatura}</span>
                     <span>{o.rodzaj} z dnia {o.data_orzeczenia} ({o.sedzia})</span>
                   </div>
-                  <button
-                    onClick={() => usunOrzeczenieMutation.mutate({ data: { id: o.id } })}
-                    className="text-red-600 hover:underline"
-                  >
-                    Usuń
-                  </button>
+                  {isAdmin && (
+                    <button
+                      onClick={() => usunOrzeczenieMutation.mutate({ data: { id: o.id } })}
+                      className="text-red-600 hover:underline"
+                    >
+                      Usuń
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -833,12 +849,14 @@ function Panel() {
                     <span className="font-bold text-primary mr-2">{a.data}</span>
                     <span>{a.tytul}</span>
                   </div>
-                  <button
-                    onClick={() => usunAktualnoscMutation.mutate({ data: { id: a.id } })}
-                    className="text-red-600 hover:underline"
-                  >
-                    Usuń
-                  </button>
+                  {isAdmin && (
+                    <button
+                      onClick={() => usunAktualnoscMutation.mutate({ data: { id: a.id } })}
+                      className="text-red-600 hover:underline"
+                    >
+                      Usuń
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
