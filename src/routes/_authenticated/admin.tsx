@@ -357,6 +357,7 @@ function AdminTresc() {
             <tr className="bg-primary text-left text-xs uppercase text-primary-foreground">
               <th className="px-3 py-2">Pracownik</th>
               <th className="px-3 py-2">Login</th>
+              <th className="px-3 py-2">Status</th>
               <th className="px-3 py-2">Uprawnienia</th>
               <th className="px-3 py-2 text-right">Akcje</th>
             </tr>
@@ -364,7 +365,7 @@ function AdminTresc() {
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={4} className="px-3 py-4 text-center text-muted-foreground">
+                <td colSpan={5} className="px-3 py-4 text-center text-muted-foreground">
                   Wczytywanie…
                 </td>
               </tr>
@@ -382,6 +383,17 @@ function AdminTresc() {
                     <div className="text-xs text-muted-foreground">{p.stanowisko}</div>
                   </td>
                   <td className="px-3 py-2 font-mono text-xs">{czystyLogin}</td>
+                  <td className="px-3 py-2">
+                    {p.zawieszony ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-destructive/10 px-2 py-0.5 text-xs font-bold uppercase text-destructive border border-destructive/20">
+                        <Ban className="h-3 w-3" /> Zawieszone
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-xs font-bold uppercase text-emerald-700">
+                        <CheckCircle className="h-3 w-3" /> Aktywne
+                      </span>
+                    )}
+                  </td>
                   <td className="px-3 py-2">
                     {p.roles.length === 0 ? (
                       <span className="text-xs text-destructive">brak</span>
@@ -419,33 +431,35 @@ function AdminTresc() {
                       <KeyRound className="h-3.5 w-3.5" /> Hasło
                     </button>
 
-                    <button
-                      type="button"
-                      disabled={ja || zawieszanie.isPending}
-                      onClick={() => {
-                        if (confirm(`Zablokować dostęp do systemu dla pracownika: ${p.full_name || czystyLogin}?`)) {
-                          zawieszanie.mutate({ userId: p.id, zawieszone: true });
-                        }
-                      }}
-                      className="inline-flex items-center gap-1 text-xs text-amber-700 hover:underline disabled:opacity-40"
-                      title="Zawieś konto"
-                    >
-                      <Ban className="h-3.5 w-3.5" /> Zawieś
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={ja || zawieszanie.isPending}
-                      onClick={() => {
-                        if (confirm(`Odblokować konto dla: ${p.full_name || czystyLogin}?`)) {
-                          zawieszanie.mutate({ userId: p.id, zawieszone: false });
-                        }
-                      }}
-                      className="inline-flex items-center gap-1 text-xs text-emerald-700 hover:underline disabled:opacity-40"
-                      title="Odwieś konto"
-                    >
-                      <CheckCircle className="h-3.5 w-3.5" /> Odwieś
-                    </button>
+                    {p.zawieszony ? (
+                      <button
+                        type="button"
+                        disabled={ja || zawieszanie.isPending}
+                        onClick={() => {
+                          if (confirm(`Odblokować konto pracownika: ${p.full_name || czystyLogin}?`)) {
+                            zawieszanie.mutate({ userId: p.id, zawieszone: false });
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline disabled:opacity-40"
+                        title="Odwieś konto"
+                      >
+                        <CheckCircle className="h-3.5 w-3.5" /> Odwieś
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={ja || zawieszanie.isPending}
+                        onClick={() => {
+                          if (confirm(`Zablokować dostęp do systemu dla: ${p.full_name || czystyLogin}?`)) {
+                            zawieszanie.mutate({ userId: p.id, zawieszone: true });
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 text-xs text-amber-700 hover:underline disabled:opacity-40"
+                        title="Zawieś konto"
+                      >
+                        <Ban className="h-3.5 w-3.5" /> Zawieś
+                      </button>
+                    )}
 
                     <button
                       type="button"
