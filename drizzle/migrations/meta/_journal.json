@@ -29,6 +29,13 @@
       "when": 1797726662418,
       "tag": "0003_restrict_destructive_actions_to_admins",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797726772565,
+      "tag": "0004_require_signed_in_krs_approval",
+      "breakpoints": true
     }
   ]
 }
