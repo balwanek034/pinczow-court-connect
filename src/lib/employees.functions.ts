@@ -147,3 +147,44 @@ export const usunPracownika = createServerFn({ method: "POST" })
     if (error) throw new Error("Nie udało się usunąć konta.");
     return { ok: true };
   });
+
+/** Reset hasła pracownika przez administratora */
+export const resetujHasloPracownika = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      userId: z.string().uuid(),
+      noweHaslo: z.string().min(8, "Hasło musi mieć co najmniej 8 znaków"),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase as never, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(data.userId, {
+      password: data.noweHaslo,
+    });
+    if (error) throw new Error("Błąd zmiany hasła: " + error.message);
+    return { ok: true };
+  });
+
+/** Zawieszenie lub odwieszenie konta pracownika */
+export const przelaczZawieszenieKonta = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      userId: z.string().uuid(),
+      zawieszone: z.boolean(),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase as never, context.userId);
+    if (data.userId === context.userId) throw new Error("Nie możesz zawiesić własnego konta.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(data.userId, {
+      ban_duration: data.zawieszone ? "876000h" : "none",
+    });
+    if (error) throw new Error("Nie udało się zmienić statusu blokady: " + error.message);
+    return { ok: true };
+  });
