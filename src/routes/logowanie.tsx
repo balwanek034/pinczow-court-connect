@@ -110,7 +110,11 @@ function FormularzLogowania() {
     const { data, error } = await supabase.auth.signInWithPassword({ email: emailKonta, password: haslo });
     if (error || !data.user) {
       setWysylanie(false);
-      setBlad("Nieprawidłowy login lub hasło.");
+      if (error?.message?.toLowerCase().includes("banned") || (error as any)?.code === "user_banned") {
+        setBlad("To konto zostało zawieszone przez Administratora Sądu. Dostęp jest zablokowany.");
+      } else {
+        setBlad("Nieprawidłowy login lub hasło.");
+      }
       return;
     }
     const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
@@ -120,6 +124,7 @@ function FormularzLogowania() {
       setBlad("To konto nie ma uprawnień pracownika sądu.");
       return;
     }
+    
     await odswiez();
     navigate({ to: role.some((r) => r.role === "admin") ? "/admin" : "/panel" });
   };
