@@ -3,7 +3,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Ban, CheckCircle, Gavel, KeyRound, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  Ban,
+  CheckCircle,
+  Eye,
+  EyeOff,
+  Gavel,
+  KeyRound,
+  ShieldCheck,
+  Trash2,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
 import { PageShell } from "@/components/court/PageShell";
 import { NAZWY_ROL, useAuth, type Rola } from "@/hooks/useAuth";
 import {
@@ -67,6 +80,19 @@ function AdminTresc() {
   const resetHaslaFn = useServerFn(resetujHasloPracownika);
   const zawieszenieFn = useServerFn(przelaczZawieszenieKonta);
 
+  // --- STANY DLA URZĘDOWYCH OKIENEK MODALNYCH ---
+  const [modalHasla, setModalHasla] = useState<{ id: string; nazwa: string } | null>(null);
+  const [noweHasloWpis, setNoweHasloWpis] = useState("");
+  const [pokazHaslo, setPokazHaslo] = useState(false);
+
+  const [modalPotwierdzenia, setModalPotwierdzenia] = useState<{
+    tytul: string;
+    tresc: string;
+    typ: "danger" | "warning";
+    tekstAkcji: string;
+    akcja: () => void;
+  } | null>(null);
+
   // --- PRACOWNICY ---
   const { data: lista = [], isLoading } = useQuery({ queryKey: ["pracownicy"], queryFn: () => pobierz() });
   const odswiez = () => qc.invalidateQueries({ queryKey: ["pracownicy"] });
@@ -83,7 +109,8 @@ function AdminTresc() {
   const usuwanie = useMutation({
     mutationFn: (userId: string) => usun({ data: { userId } }),
     onSuccess: () => {
-      toast.success("Konto zostało usunięte.");
+      toast.success("Konto zostało usunięte z rejestru.");
+      setModalPotwierdzenia(null);
       void odswiez();
     },
     onError: (e) => toast.error(komunikat(e)),
@@ -91,14 +118,19 @@ function AdminTresc() {
 
   const resetowanie = useMutation({
     mutationFn: (v: { userId: string; noweHaslo: string }) => resetHaslaFn({ data: v }),
-    onSuccess: () => toast.success("Hasło pracownika zostało zmienione."),
+    onSuccess: () => {
+      toast.success("Nowe hasło zostało nadane pracownikowi.");
+      setModalHasla(null);
+      setNoweHasloWpis("");
+    },
     onError: (e) => toast.error(komunikat(e)),
   });
 
   const zawieszanie = useMutation({
     mutationFn: (v: { userId: string; zawieszone: boolean }) => zawieszenieFn({ data: v }),
     onSuccess: (_, v) => {
-      toast.success(v.zawieszone ? "Konto zostało zawieszone." : "Konto zostało odwieszone.");
+      toast.success(v.zawieszone ? "Konto pracownika zostało zawieszone." : "Konto pracownika zostało odwieszone.");
+      setModalPotwierdzenia(null);
       void odswiez();
     },
     onError: (e) => toast.error(komunikat(e)),
@@ -177,6 +209,7 @@ function AdminTresc() {
     },
     onSuccess: () => {
       toast.success("Wpis został usunięty z wykazu.");
+      setModalPotwierdzenia(null);
       void qc.invalidateQueries({ queryKey: ["sedziowie"] });
     },
     onError: (e) => toast.error(komunikat(e)),
@@ -260,9 +293,16 @@ function AdminTresc() {
                   <td className="px-3 py-2 text-xs">{s.wydzial || "—"}</td>
                   <td className="px-3 py-2 text-right">
                     <button
+                      type="button"
                       disabled={usuwanieSedziego.isPending}
                       onClick={() => {
-                        if (confirm(`Usunąć ${s.imie_nazwisko} z wykazu?`)) usuwanieSedziego.mutate(s.id);
+                        setModalPotwierdzenia({
+                          tytul: "Usunięcie z wykazu sądu",
+                          tresc: `Czy na pewno usunąć wpis: ${s.imie_nazwisko} (${s.rodzaj === "sedzia" ? "Sędzia" : "Asesor"})?`,
+                          typ: "danger",
+                          tekstAkcji: "Usuń wpis",
+                          akcja: () => usuwanieSedziego.mutate(s.id),
+                        });
                       }}
                       className="inline-flex items-center gap-1 px-2 py-1 text-xs text-destructive hover:underline disabled:opacity-40"
                     >
@@ -418,12 +458,8 @@ function AdminTresc() {
                       type="button"
                       disabled={ja || resetowanie.isPending}
                       onClick={() => {
-                        const haslo = prompt(`Podaj nowe hasło dla: ${p.full_name || czystyLogin} (min. 8 znaków):`);
-                        if (haslo && haslo.trim().length >= 8) {
-                          resetowanie.mutate({ userId: p.id, noweHaslo: haslo.trim() });
-                        } else if (haslo !== null) {
-                          toast.error("Hasło musi mieć co najmniej 8 znaków.");
-                        }
+                        setNoweHasloWpis("");
+                        setModalHasla({ id: p.id, nazwa: p.full_name || czystyLogin });
                       }}
                       className="inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:opacity-40"
                       title="Zresetuj hasło"
@@ -436,9 +472,13 @@ function AdminTresc() {
                         type="button"
                         disabled={ja || zawieszanie.isPending}
                         onClick={() => {
-                          if (confirm(`Odblokować konto pracownika: ${p.full_name || czystyLogin}?`)) {
-                            zawieszanie.mutate({ userId: p.id, zawieszone: false });
-                          }
+                          setModalPotwierdzenia({
+                            tytul: "Przywrócenie dostępu do systemu",
+                            tresc: `Czy odwiesić konto pracownika: ${p.full_name || czystyLogin}? Pracownik ponownie zyska dostęp do panelu.`,
+                            typ: "warning",
+                            tekstAkcji: "Odwieś konto",
+                            akcja: () => zawieszanie.mutate({ userId: p.id, zawieszone: false }),
+                          });
                         }}
                         className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline disabled:opacity-40"
                         title="Odwieś konto"
@@ -450,9 +490,13 @@ function AdminTresc() {
                         type="button"
                         disabled={ja || zawieszanie.isPending}
                         onClick={() => {
-                          if (confirm(`Zablokować dostęp do systemu dla: ${p.full_name || czystyLogin}?`)) {
-                            zawieszanie.mutate({ userId: p.id, zawieszone: true });
-                          }
+                          setModalPotwierdzenia({
+                            tytul: "Zawieszenie konta pracownika",
+                            tresc: `Czy zablokować dostęp do systemu pracownikowi: ${p.full_name || czystyLogin}? Konto zostanie natychmiast zablokowane.`,
+                            typ: "warning",
+                            tekstAkcji: "Zawieś konto",
+                            akcja: () => zawieszanie.mutate({ userId: p.id, zawieszone: true }),
+                          });
                         }}
                         className="inline-flex items-center gap-1 text-xs text-amber-700 hover:underline disabled:opacity-40"
                         title="Zawieś konto"
@@ -465,7 +509,13 @@ function AdminTresc() {
                       type="button"
                       disabled={ja || usuwanie.isPending}
                       onClick={() => {
-                        if (confirm(`Usunąć konto: ${p.full_name || czystyLogin}?`)) usuwanie.mutate(p.id);
+                        setModalPotwierdzenia({
+                          tytul: "Usunięcie konta pracownika",
+                          tresc: `Czy trwale usunąć konto: ${p.full_name || czystyLogin}? Tej operacji nie można cofnąć.`,
+                          typ: "danger",
+                          tekstAkcji: "Usuń trwale",
+                          akcja: () => usuwanie.mutate(p.id),
+                        });
                       }}
                       className="inline-flex items-center gap-1 text-xs text-destructive hover:underline disabled:opacity-40"
                     >
@@ -524,6 +574,134 @@ function AdminTresc() {
           </button>
         </div>
       </form>
+
+      {/* --- URZĘDOWE OKNO 1: ZMIANA HASŁA --- */}
+      {modalHasla && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md border border-border bg-surface p-6 shadow-2xl">
+            <div className="mb-4 flex items-start justify-between border-b border-border pb-3">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Sąd Rejonowy Poznań – Stare Miasto w Poznaniu
+                </div>
+                <h3 className="font-serif text-lg font-bold text-primary flex items-center gap-2">
+                  <KeyRound className="h-4 w-4" /> Reset hasła pracownika
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalHasla(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <p className="mb-4 text-xs text-muted-foreground">
+              Wprowadź nowe hasło dostępowe dla pracownika: <strong className="text-foreground">{modalHasla.nazwa}</strong>.
+            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (noweHasloWpis.trim().length < 8) {
+                  toast.error("Hasło musi mieć co najmniej 8 znaków.");
+                  return;
+                }
+                resetowanie.mutate({ userId: modalHasla.id, noweHaslo: noweHasloWpis.trim() });
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-primary">Nowe hasło (min. 8 znaków):</label>
+                <div className="relative">
+                  <input
+                    type={pokazHaslo ? "text" : "password"}
+                    required
+                    minLength={8}
+                    value={noweHasloWpis}
+                    onChange={(e) => setNoweHasloWpis(e.target.value)}
+                    placeholder="Wpisz nowe hasło..."
+                    className="w-full border border-border bg-background px-3 py-2 text-sm pr-10 focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPokazHaslo((p) => !p)}
+                    className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
+                    title={pokazHaslo ? "Ukryj hasło" : "Pokaż hasło"}
+                  >
+                    {pokazHaslo ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 border-t border-border pt-4">
+                <button
+                  type="button"
+                  onClick={() => setModalHasla(null)}
+                  className="border border-border bg-background px-4 py-2 text-xs font-bold uppercase text-muted-foreground hover:bg-muted"
+                >
+                  Anuluj
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetowanie.isPending}
+                  className="bg-primary px-5 py-2 text-xs font-bold uppercase tracking-wide text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+                >
+                  {resetowanie.isPending ? "Zapisywanie…" : "Zatwierdź hasło"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* --- URZĘDOWE OKNO 2: POTWIERDZENIE (ZAWIESZENIE / USUNIĘCIE) --- */}
+      {modalPotwierdzenia && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md border border-border bg-surface p-6 shadow-2xl">
+            <div className="mb-4 flex items-start justify-between border-b border-border pb-3">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Decyzja administracyjna
+                </div>
+                <h3 className="font-serif text-lg font-bold text-primary flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-amber-600" /> {modalPotwierdzenia.tytul}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalPotwierdzenia(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <p className="mb-6 text-xs leading-relaxed text-foreground">{modalPotwierdzenia.tresc}</p>
+
+            <div className="flex justify-end gap-2 border-t border-border pt-4">
+              <button
+                type="button"
+                onClick={() => setModalPotwierdzenia(null)}
+                className="border border-border bg-background px-4 py-2 text-xs font-bold uppercase text-muted-foreground hover:bg-muted"
+              >
+                Anuluj
+              </button>
+              <button
+                type="button"
+                onClick={() => modalPotwierdzenia.akcja()}
+                disabled={usuwanie.isPending || zawieszanie.isPending || usuwanieSedziego.isPending}
+                className={`px-5 py-2 text-xs font-bold uppercase tracking-wide text-white disabled:opacity-60 ${
+                  modalPotwierdzenia.typ === "danger" ? "bg-destructive hover:bg-destructive/90" : "bg-amber-700 hover:bg-amber-800"
+                }`}
+              >
+                {modalPotwierdzenia.tekstAkcji}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </PageShell>
   );
 }
