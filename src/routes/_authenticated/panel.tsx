@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { CalendarDays, Gavel, LogOut, Megaphone, ShieldCheck, Mail, Building2, Check } from "lucide-react";
+import { CalendarDays, Gavel, LogOut, Megaphone, ShieldCheck, Mail, Building2, Check, Pencil, X } from "lucide-react";
 import { useNoweZapytania } from "@/lib/zapytania-licznik";
 import { PageShell } from "@/components/court/PageShell";
 import { useWyloguj } from "@/components/court/UserMenu";
@@ -22,10 +22,13 @@ import {
   dodajPodmiotKrs,
   usunPodmiotKrs,
   dodajWokande,
+  edytujWokande,
   usunWokande,
   dodajOrzeczenie,
+  edytujOrzeczenie,
   usunOrzeczenie,
   dodajAktualnosc,
+  edytujAktualnosc,
   usunAktualnosc,
 } from "@/lib/sad.functions";
 
@@ -131,6 +134,7 @@ function Panel() {
   });
 
   // Wokanda
+  const [edytowanaWokandaId, setEdytowanaWokandaId] = useState<string | null>(null);
   const [sygnatura, setSygnatura] = useState("");
   const [dataSprawy, setDataSprawy] = useState("");
   const [godzina, setGodzina] = useState("");
@@ -139,14 +143,23 @@ function Panel() {
   const [sedziaWokandy, setSedziaWokandy] = useState("");
   const [przedmiotWokandy, setPrzedmiotWokandy] = useState("");
 
+  const wyczyscWokande = () => {
+    setEdytowanaWokandaId(null);
+    setSygnatura("");
+    setGodzina("");
+    setSala("");
+    setPrzedmiotWokandy("");
+    setDataSprawy("");
+    setSedziaWokandy("");
+  };
+
   const dodajWokandeMutation = useMutation({
     mutationFn: useServerFn(dodajWokande),
-    ...poZapisie("Dodano sprawę do wokandy.", () => {
-      setSygnatura("");
-      setGodzina("");
-      setSala("");
-      setPrzedmiotWokandy("");
-    }),
+    ...poZapisie("Dodano sprawę do wokandy.", wyczyscWokande),
+  });
+  const edytujWokandeMutation = useMutation({
+    mutationFn: useServerFn(edytujWokande),
+    ...poZapisie("Zapisano zmiany w wokandzie.", wyczyscWokande),
   });
   const usunWokandeMutation = useMutation({
     mutationFn: useServerFn(usunWokande),
@@ -154,6 +167,7 @@ function Panel() {
   });
 
   // Orzeczenia
+  const [edytowaneOrzeczenieId, setEdytowaneOrzeczenieId] = useState<string | null>(null);
   const [orzeczenieSygn, setOrzeczenieSygn] = useState("");
   const [orzeczenieData, setOrzeczenieData] = useState("");
   const [orzeczenieWydzial, setOrzeczenieWydzial] = useState("I Wydział Cywilny");
@@ -163,15 +177,23 @@ function Panel() {
   const [orzeczenieSentencja, setOrzeczenieSentencja] = useState("");
   const [orzeczenieUzasadnienie, setOrzeczenieUzasadnienie] = useState("");
 
+  const wyczyscOrzeczenie = () => {
+    setEdytowaneOrzeczenieId(null);
+    setOrzeczenieSygn("");
+    setOrzeczenieData("");
+    setOrzeczenieSedzia("");
+    setOrzeczeniePrzedmiot("");
+    setOrzeczenieSentencja("");
+    setOrzeczenieUzasadnienie("");
+  };
+
   const dodajOrzeczenieMutation = useMutation({
     mutationFn: useServerFn(dodajOrzeczenie),
-    ...poZapisie("Opublikowano orzeczenie.", () => {
-      setOrzeczenieSygn("");
-      setOrzeczenieData("");
-      setOrzeczeniePrzedmiot("");
-      setOrzeczenieSentencja("");
-      setOrzeczenieUzasadnienie("");
-    }),
+    ...poZapisie("Opublikowano orzeczenie.", wyczyscOrzeczenie),
+  });
+  const edytujOrzeczenieMutation = useMutation({
+    mutationFn: useServerFn(edytujOrzeczenie),
+    ...poZapisie("Zapisano zmiany w orzeczeniu.", wyczyscOrzeczenie),
   });
   const usunOrzeczenieMutation = useMutation({
     mutationFn: useServerFn(usunOrzeczenie),
@@ -179,16 +201,24 @@ function Panel() {
   });
 
   // Ogłoszenia
+  const [edytowanaAktualnoscId, setEdytowanaAktualnoscId] = useState<string | null>(null);
   const [aktTytul, setAktTytul] = useState("");
   const [aktSkrot, setAktSkrot] = useState("");
   const [aktKategoria, setAktKategoria] = useState("Komunikat");
 
+  const wyczyscAktualnosc = () => {
+    setEdytowanaAktualnoscId(null);
+    setAktTytul("");
+    setAktSkrot("");
+  };
+
   const dodajAktualnoscMutation = useMutation({
     mutationFn: useServerFn(dodajAktualnosc),
-    ...poZapisie("Opublikowano ogłoszenie.", () => {
-      setAktTytul("");
-      setAktSkrot("");
-    }),
+    ...poZapisie("Opublikowano ogłoszenie.", wyczyscAktualnosc),
+  });
+  const edytujAktualnoscMutation = useMutation({
+    mutationFn: useServerFn(edytujAktualnosc),
+    ...poZapisie("Zapisano zmiany w ogłoszeniu.", wyczyscAktualnosc),
   });
   const usunAktualnoscMutation = useMutation({
     mutationFn: useServerFn(usunAktualnosc),
@@ -208,40 +238,37 @@ function Panel() {
   return (
     <PageShell crumbs={["Panel pracownika"]} title="Panel pracownika">
       {/* Górny pasek informacji */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-border bg-surface p-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-border bg-surface p-4 text-xs">
         <div>
-          <span className="text-xs text-muted-foreground">Zalogowany jako:</span>
-          <h2 className="font-serif text-base font-bold text-primary">
-            {profil?.full_name || user?.email}
-          </h2>
-          <span className="inline-block rounded bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary uppercase">
+          <span className="font-bold text-primary">{profil?.full_name || "Pracownik Sądu"}</span>
+          <span className="text-muted-foreground"> · {profil?.stanowisko || "Wydział Gospodarczy KRS"}</span>
+          <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 font-bold uppercase text-primary">
             {isAdmin ? "Administrator" : "Pracownik"}
           </span>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           {isAdmin && (
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1.5 border border-primary bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground"
+              className="inline-flex items-center gap-1 border border-border bg-background px-3 py-1 font-bold uppercase text-primary hover:bg-muted"
             >
-              <ShieldCheck className="h-3.5 w-3.5" /> Panel Administratora
+              <ShieldCheck className="h-3.5 w-3.5" /> Zarządzanie Sądem
             </Link>
           )}
           <Link
             to="/korespondencja"
-            className="relative inline-flex items-center gap-1.5 border border-border bg-background px-3 py-1.5 text-xs font-bold text-primary hover:bg-muted"
+            className="inline-flex items-center gap-1 border border-border bg-background px-3 py-1 font-bold uppercase text-primary hover:bg-muted"
           >
             <Mail className="h-3.5 w-3.5" /> Korespondencja
             {noweZapytania > 0 && (
-              <span className="ml-1 rounded-full bg-red-600 px-1.5 py-0.2 text-[10px] text-white">
+              <span className="rounded bg-destructive px-1.5 py-0.2 text-[10px] text-destructive-foreground">
                 {noweZapytania}
               </span>
             )}
           </Link>
           <button
-            onClick={wyloguj}
-            className="inline-flex items-center gap-1.5 border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+            onClick={() => void wyloguj()}
+            className="inline-flex items-center gap-1 border border-border bg-background px-3 py-1 font-bold uppercase text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <LogOut className="h-3.5 w-3.5" /> Wyloguj
           </button>
@@ -249,18 +276,16 @@ function Panel() {
       </div>
 
       {/* Zakładki */}
-      <div className="mb-6 flex flex-wrap gap-2 border-b border-border pb-2">
+      <div className="mb-6 flex flex-wrap gap-2 border-b border-border pb-2 text-xs font-bold uppercase">
         <button
           onClick={() => setAktywnaZakladka("krs")}
-          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase transition-colors ${
-            aktywnaZakladka === "krs"
-              ? "border-b-2 border-primary text-primary"
-              : "text-muted-foreground hover:text-foreground"
+          className={`flex items-center gap-1.5 px-3 py-2 ${
+            aktywnaZakladka === "krs" ? "bg-primary text-primary-foreground" : "bg-surface hover:bg-muted"
           }`}
         >
-          <Building2 className="h-4 w-4" /> Krajowy Rejestr Sądowy (KRS)
+          <Building2 className="h-4 w-4" /> Wnioski i Rejestr KRS
           {oczekujaceWnioski.length > 0 && (
-            <span className="rounded-full bg-amber-600 px-1.5 py-0.2 text-[10px] text-white">
+            <span className="ml-1 rounded bg-amber-500 px-1.5 py-0.2 text-[10px] text-black font-bold">
               {oczekujaceWnioski.length}
             </span>
           )}
@@ -268,21 +293,17 @@ function Panel() {
 
         <button
           onClick={() => setAktywnaZakladka("wokanda")}
-          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase transition-colors ${
-            aktywnaZakladka === "wokanda"
-              ? "border-b-2 border-primary text-primary"
-              : "text-muted-foreground hover:text-foreground"
+          className={`flex items-center gap-1.5 px-3 py-2 ${
+            aktywnaZakladka === "wokanda" ? "bg-primary text-primary-foreground" : "bg-surface hover:bg-muted"
           }`}
         >
-          <CalendarDays className="h-4 w-4" /> Wokanda ({wokandy.length})
+          <CalendarDays className="h-4 w-4" /> Wokanda Sądowa ({wokandy.length})
         </button>
 
         <button
           onClick={() => setAktywnaZakladka("orzecznictwo")}
-          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase transition-colors ${
-            aktywnaZakladka === "orzecznictwo"
-              ? "border-b-2 border-primary text-primary"
-              : "text-muted-foreground hover:text-foreground"
+          className={`flex items-center gap-1.5 px-3 py-2 ${
+            aktywnaZakladka === "orzecznictwo" ? "bg-primary text-primary-foreground" : "bg-surface hover:bg-muted"
           }`}
         >
           <Gavel className="h-4 w-4" /> Baza Orzeczeń ({orzeczenia.length})
@@ -290,10 +311,8 @@ function Panel() {
 
         <button
           onClick={() => setAktywnaZakladka("aktualnosci")}
-          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase transition-colors ${
-            aktywnaZakladka === "aktualnosci"
-              ? "border-b-2 border-primary text-primary"
-              : "text-muted-foreground hover:text-foreground"
+          className={`flex items-center gap-1.5 px-3 py-2 ${
+            aktywnaZakladka === "aktualnosci" ? "bg-primary text-primary-foreground" : "bg-surface hover:bg-muted"
           }`}
         >
           <Megaphone className="h-4 w-4" /> Ogłoszenia ({aktualnosci.length})
@@ -303,96 +322,73 @@ function Panel() {
       {/* SEKCJA KRS */}
       {aktywnaZakladka === "krs" && (
         <div className="space-y-6">
-          <div className="border border-border bg-surface p-4">
-            <h3 className="font-serif text-sm font-bold text-primary">
-              Wpływające wnioski o rejestrację podmiotów (VIII Ns-Rej.KRS)
+          <div className="border border-border bg-surface p-4 text-xs">
+            <h3 className="font-serif text-sm font-bold text-primary mb-1">
+              Wpływające wnioski o wpis do KRS (VIII Wydział Gospodarczy KRS)
             </h3>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Wnioski złożone przez obywateli na formularzu elektronicznym KRS-W3:
+            <p className="text-muted-foreground mb-4">
+              Wnioski złożone przez obywateli online. Po wydaniu postanowienia o wpisie system automatycznie nada numer KRS.
             </p>
 
-            <div className="mt-4 space-y-3">
-              {krsWnioski.map((w) => (
-                <div key={w.id} className="border border-border bg-background p-4 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+            {krsWnioski.length === 0 ? (
+              <p className="text-muted-foreground py-4 text-center">Brak wniosków w systemie.</p>
+            ) : (
+              <div className="divide-y divide-border">
+                {krsWnioski.map((w) => (
+                  <div key={w.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <span className="font-mono font-bold text-primary">{w.sygnatura}</span>
-                      <span className="ml-2 font-serif font-bold text-foreground">{w.nazwa}</span>
+                      <div className="font-bold text-primary font-mono text-sm">{w.sygnatura}</div>
+                      <div className="font-bold">{w.nazwa} ({w.formaPrawna})</div>
+                      <div className="text-muted-foreground text-[11px]">
+                        Wnioskodawca: {w.wnioskodawca} (PESEL/ID: {w.peselWnioskodawcy}) · Data wpływu: {w.dataWplywu}
+                      </div>
+                      <div className="text-[11px]">
+                        Status: <span className="font-bold uppercase text-primary">{w.status}</span>
+                        {w.krsNadany && <span className="ml-2 font-mono font-bold text-emerald-700">Numer KRS: {w.krsNadany}</span>}
+                      </div>
                     </div>
-                    <span
-                      className={`px-2 py-0.5 font-bold text-[10px] uppercase ${
-                        w.status === "OCZEKUJE NA ROZPOZNANIE"
-                          ? "bg-amber-100 text-amber-900"
-                          : w.status === "WPISANY DO KRS"
-                          ? "bg-green-100 text-green-900"
-                          : "bg-red-100 text-red-900"
-                      }`}
-                    >
-                      {w.status}
-                    </span>
+
+                    <div className="flex items-center gap-2">
+                      {w.status === "OCZEKUJE NA ROZPOZNANIE" && (
+                        <>
+                          <button
+                            onClick={() => zatwierdzMutation.mutate({ data: { id: w.id } })}
+                            disabled={zatwierdzMutation.isPending}
+                            className="bg-emerald-700 px-3 py-1.5 font-bold uppercase text-white hover:bg-emerald-800 disabled:opacity-50"
+                          >
+                            Wydaj postanowienie o wpisie
+                          </button>
+                          <button
+                            onClick={() => {
+                              const powod = prompt("Podaj przyczynę zwrotu wniosku (braki formalne / opłata):");
+                              if (powod && powod.trim().length >= 5) {
+                                zwrocMutation.mutate({ data: { id: w.id, powod: powod.trim() } });
+                              }
+                            }}
+                            disabled={zwrocMutation.isPending}
+                            className="border border-border bg-background px-3 py-1.5 font-bold uppercase text-amber-700 hover:bg-muted"
+                          >
+                            Zwróć wniosek
+                          </button>
+                        </>
+                      )}
+                      {isAdmin && (
+                        <button
+                          onClick={() => {
+                            if (confirm(`Usunąć wniosek ${w.sygnatura}?`)) {
+                              usunWniosekMutation.mutate({ data: { id: w.id } });
+                            }
+                          }}
+                          className="text-red-600 hover:underline px-2 py-1"
+                        >
+                          Usuń z ewidencji
+                        </button>
+                      )}
+                    </div>
                   </div>
-
-                  <div className="mt-2 grid gap-1 sm:grid-cols-2 text-muted-foreground">
-                    <div><b>Wnioskodawca:</b> {w.wnioskodawca} (kontakt: {w.kontakt})</div>
-                    <div><b>Siedziba:</b> {w.adres}, {w.miejscowosc}</div>
-                    <div><b>Kapitał:</b> {w.kapital}</div>
-                    <div><b>Zarząd:</b> {w.zarzad}</div>
-                    <div className="sm:col-span-2"><b>Reprezentacja:</b> {w.sposobReprezentacji}</div>
-                    <div className="sm:col-span-2"><b>PKD:</b> {w.pkd}</div>
-                    <div><b>Data wpływu:</b> {w.dataWplywu}</div>
-                    {w.krsNadany && <div><b>Nadany numer KRS:</b> {w.krsNadany}</div>}
-                    {w.uzasadnienieDecyzji && <div className="sm:col-span-2"><b>Decyzja:</b> {w.uzasadnienieDecyzji}</div>}
-                  </div>
-
-                  {w.status === "OCZEKUJE NA ROZPOZNANIE" && (
-                    <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
-                      <button
-                        onClick={() => zatwierdzMutation.mutate({ data: { id: w.id } })}
-                        disabled={zatwierdzMutation.isPending}
-                        className="inline-flex items-center gap-1.5 bg-primary px-3 py-1.5 font-bold uppercase text-primary-foreground hover:bg-primary/90"
-                      >
-                        <Check className="h-3.5 w-3.5" /> Wydaj postanowienie o wpisie do KRS
-                      </button>
-                      <button
-                        onClick={() => {
-                          const powod = prompt("Podaj przyczynę zwrotu wniosku (braki formalne):");
-                          if (powod === null) return;
-                          if (powod.trim().length < 5) {
-                            toast.error("Podaj przyczynę zwrotu (co najmniej 5 znaków).");
-                            return;
-                          }
-                          zwrocMutation.mutate({ data: { id: w.id, powod: powod.trim() } });
-                        }}
-                        className="inline-flex items-center gap-1.5 border border-red-300 bg-red-50 px-3 py-1.5 font-bold uppercase text-red-900 hover:bg-red-100"
-                      >
-                        Zwróć wniosek (braki)
-                      </button>
-                    </div>
-                  )}
-
-                  {isAdmin && (
-                    <div className="mt-2 text-right">
-                      <button
-                        onClick={() => {
-                          if (confirm("Usunąć ten wniosek z ewidencji?")) {
-                            usunWniosekMutation.mutate({ data: { id: w.id } });
-                          }
-                        }}
-                        className="text-[11px] text-red-600 hover:underline"
-                      >
-                        Usuń z ewidencji
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              {krsWnioski.length === 0 && (
-                <div className="p-6 text-center text-xs text-muted-foreground">
-                  Brak wpływających wniosków KRS w bazie danych.
-                </div>
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {isAdmin && (
@@ -400,58 +396,58 @@ function Panel() {
               onSubmit={(e) => {
                 e.preventDefault();
                 dodajPodmiotMutation.mutate({
-                data: {
-                  nazwa: krsNazwa.trim(),
-                  formaPrawna: krsForma,
-                  nip: krsNip.trim(),
-                  regon: krsRegon.trim(),
-                  adres: krsAdres.trim(),
-                  kapital: krsKapital.trim(),
-                  zarzad: krsZarzad.trim(),
-                },
-              });
-            }}
-            className="border border-border bg-surface p-4 text-xs font-sans"
-          >
-            <h3 className="font-serif text-sm font-bold text-primary">Wpisz podmiot bezpośrednio do rejestru KRS</h3>
-            <p className="mt-1 text-muted-foreground">Numer KRS zostanie nadany automatycznie.</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="block font-bold text-muted-foreground sm:col-span-2">
-                Nazwa (firma) podmiotu:
-                <input required minLength={3} value={krsNazwa} onChange={(e) => setKrsNazwa(e.target.value)} placeholder="np. TRANS-POZ SP. Z O.O." className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
-              </label>
-              <label className="block font-bold text-muted-foreground">
-                Forma prawna:
-                <select value={krsForma} onChange={(e) => setKrsForma(e.target.value)} className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground">
-                  <option>SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ</option>
-                  <option>SPÓŁKA AKCYJNA</option>
-                  <option>SPÓŁKA JAWNA</option>
-                  <option>SPÓŁKA KOMANDYTOWA</option>
-                  <option>STOWARZYSZENIE</option>
-                  <option>FUNDACJA</option>
-                </select>
-              </label>
-              <label className="block font-bold text-muted-foreground">
-                Kapitał zakładowy:
-                <input required value={krsKapital} onChange={(e) => setKrsKapital(e.target.value)} className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
-              </label>
-              <label className="block font-bold text-muted-foreground">
-                NIP (10 cyfr):
-                <input required inputMode="numeric" pattern="\d{10}" maxLength={10} title="NIP musi mieć dokładnie 10 cyfr" value={krsNip} onChange={(e) => setKrsNip(e.target.value)} placeholder="7781234567" className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
-              </label>
-              <label className="block font-bold text-muted-foreground">
-                REGON (9 cyfr):
-                <input required inputMode="numeric" pattern="\d{9}" maxLength={9} title="REGON musi mieć dokładnie 9 cyfr" value={krsRegon} onChange={(e) => setKrsRegon(e.target.value)} placeholder="301234567" className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
-              </label>
-              <label className="block font-bold text-muted-foreground sm:col-span-2">
-                Adres siedziby:
-                <input required minLength={3} value={krsAdres} onChange={(e) => setKrsAdres(e.target.value)} placeholder="np. ul. Półwiejska 12, Poznań" className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
-              </label>
-              <label className="block font-bold text-muted-foreground sm:col-span-2">
-                Zarząd (osoby i funkcje):
-                <input required minLength={2} value={krsZarzad} onChange={(e) => setKrsZarzad(e.target.value)} placeholder="np. Jan Kowalski – Prezes Zarządu" className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
-              </label>
-            </div>
+                  data: {
+                    nazwa: krsNazwa.trim(),
+                    formaPrawna: krsForma,
+                    nip: krsNip.trim(),
+                    regon: krsRegon.trim(),
+                    adres: krsAdres.trim(),
+                    kapital: krsKapital.trim(),
+                    zarzad: krsZarzad.trim(),
+                  },
+                });
+              }}
+              className="border border-border bg-surface p-4 text-xs font-sans"
+            >
+              <h3 className="font-serif text-sm font-bold text-primary">Wpisz podmiot bezpośrednio do rejestru KRS</h3>
+              <p className="mt-1 text-muted-foreground">Numer KRS zostanie nadany automatycznie.</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <label className="block font-bold text-muted-foreground sm:col-span-2">
+                  Nazwa (firma) podmiotu:
+                  <input required minLength={3} value={krsNazwa} onChange={(e) => setKrsNazwa(e.target.value)} placeholder="np. TRANS-POZ SP. Z O.O." className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
+                </label>
+                <label className="block font-bold text-muted-foreground">
+                  Forma prawna:
+                  <select value={krsForma} onChange={(e) => setKrsForma(e.target.value)} className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground">
+                    <option>SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ</option>
+                    <option>SPÓŁKA AKCYJNA</option>
+                    <option>SPÓŁKA JAWNA</option>
+                    <option>SPÓŁKA KOMANDYTOWA</option>
+                    <option>STOWARZYSZENIE</option>
+                    <option>FUNDACJA</option>
+                  </select>
+                </label>
+                <label className="block font-bold text-muted-foreground">
+                  Kapitał zakładowy:
+                  <input required value={krsKapital} onChange={(e) => setKrsKapital(e.target.value)} className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
+                </label>
+                <label className="block font-bold text-muted-foreground">
+                  NIP (10 cyfr):
+                  <input required inputMode="numeric" pattern="\d{10}" maxLength={10} title="NIP musi mieć dokładnie 10 cyfr" value={krsNip} onChange={(e) => setKrsNip(e.target.value)} placeholder="7781234567" className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
+                </label>
+                <label className="block font-bold text-muted-foreground">
+                  REGON (9 cyfr):
+                  <input required inputMode="numeric" pattern="\d{9}" maxLength={9} title="REGON musi mieć dokładnie 9 cyfr" value={krsRegon} onChange={(e) => setKrsRegon(e.target.value)} placeholder="301234567" className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
+                </label>
+                <label className="block font-bold text-muted-foreground sm:col-span-2">
+                  Adres siedziby:
+                  <input required minLength={3} value={krsAdres} onChange={(e) => setKrsAdres(e.target.value)} placeholder="np. ul. Półwiejska 12, Poznań" className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
+                </label>
+                <label className="block font-bold text-muted-foreground sm:col-span-2">
+                  Zarząd (osoby i funkcje):
+                  <input required minLength={2} value={krsZarzad} onChange={(e) => setKrsZarzad(e.target.value)} placeholder="np. Jan Kowalski – Prezes Zarządu" className="mt-1 w-full border border-border bg-background px-3 py-1.5 font-normal text-foreground" />
+                </label>
+              </div>
               <div className="mt-4 text-right">
                 <button type="submit" disabled={dodajPodmiotMutation.isPending} className="bg-primary px-4 py-2 font-bold uppercase text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
                   Wpisz do KRS
@@ -478,16 +474,17 @@ function Panel() {
                   {isAdmin && (
                     <button
                       onClick={() => {
-                        if (confirm(`Wykreślić podmiot ${p.nazwa} z rejestru?`)) usunPodmiotMutation.mutate({ data: { id: p.id } });
+                        if (confirm(`Wykreślić firmę ${p.nazwa} (KRS ${p.krs}) z rejestru?`)) {
+                          usunPodmiotMutation.mutate({ data: { id: p.id } });
+                        }
                       }}
-                      className="shrink-0 text-red-600 hover:underline"
+                      className="text-red-600 hover:underline"
                     >
                       Wykreśl
                     </button>
                   )}
                 </div>
               ))}
-              {krsPodmioty.length === 0 && <p className="py-4 text-center text-muted-foreground">Brak podmiotów w rejestrze.</p>}
             </div>
           </div>
         </div>
@@ -499,21 +496,38 @@ function Panel() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              dodajWokandeMutation.mutate({
-                data: {
-                  sygnatura: sygnatura.trim(),
-                  data: dataSprawy,
-                  godzina: godzina.trim(),
-                  sala: sala.trim(),
-                  wydzial: wydzialWokandy,
-                  przewodniczacy: sedziaWokandy.trim(),
-                  rodzaj_sprawy: przedmiotWokandy.trim(),
-                },
-              });
+              const payload = {
+                sygnatura: sygnatura.trim(),
+                data: dataSprawy,
+                godzina: godzina.trim(),
+                sala: sala.trim(),
+                wydzial: wydzialWokandy,
+                przewodniczacy: sedziaWokandy.trim(),
+                rodzaj_sprawy: przedmiotWokandy.trim(),
+              };
+              if (edytowanaWokandaId) {
+                edytujWokandeMutation.mutate({ data: { id: edytowanaWokandaId, ...payload } });
+              } else {
+                dodajWokandeMutation.mutate({ data: payload });
+              }
             }}
             className="border border-border bg-surface p-4 text-xs font-sans"
           >
-            <h3 className="font-serif text-sm font-bold text-primary">Wyznacz posiedzenie / rozprawę</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-sm font-bold text-primary">
+                {edytowanaWokandaId ? "Edycja sprawy na wokandzie" : "Wyznacz posiedzenie / rozprawę"}
+              </h3>
+              {edytowanaWokandaId && (
+                <button
+                  type="button"
+                  onClick={wyczyscWokande}
+                  className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" /> Anuluj edycję
+                </button>
+              )}
+            </div>
+
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <div>
                 <label className="mb-1 block font-bold text-muted-foreground">Sygnatura akt:</label>
@@ -567,8 +581,8 @@ function Panel() {
                   <option>I Wydział Cywilny</option>
                   <option>IV Wydział Rodzinny i Nieletnich</option>
                   <option>V Wydział Ksiąg Wieczystych</option>
-                  <option>VII Wydział Karny </option>
-                  <option>VIII Wydział Gospodarczy, ds. Upadłościowych i Restrukturyzacyjnych i Pracy </option>
+                  <option>VII Wydział Karny</option>
+                  <option>VIII Wydział Gospodarczy, ds. Upadłościowych i Restrukturyzacyjnych i Pracy</option>
                 </select>
               </div>
               <div>
@@ -594,13 +608,22 @@ function Panel() {
                 />
               </div>
             </div>
-            <div className="mt-4 text-right">
+            <div className="mt-4 flex justify-end gap-2">
+              {edytowanaWokandaId && (
+                <button
+                  type="button"
+                  onClick={wyczyscWokande}
+                  className="border border-border bg-background px-4 py-2 font-bold uppercase text-muted-foreground hover:bg-muted"
+                >
+                  Anuluj
+                </button>
+              )}
               <button
                 type="submit"
-                disabled={dodajWokandeMutation.isPending}
-                className="bg-primary px-4 py-2 font-bold uppercase text-primary-foreground hover:bg-primary/90"
+                disabled={dodajWokandeMutation.isPending || edytujWokandeMutation.isPending}
+                className="bg-primary px-4 py-2 font-bold uppercase text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
               >
-                Dodaj do wokandy
+                {edytowanaWokandaId ? "Zapisz zmiany" : "Dodaj do wokandy"}
               </button>
             </div>
           </form>
@@ -609,19 +632,42 @@ function Panel() {
             <h4 className="font-serif font-bold text-primary mb-3">Wprowadzone sprawy w wokandzie ({wokandy.length})</h4>
             <div className="divide-y divide-border">
               {wokandy.map((w) => (
-                <div key={w.id} className="py-2 flex items-center justify-between">
+                <div key={w.id} className="py-2 flex items-center justify-between gap-3">
                   <div>
                     <span className="font-bold text-primary mr-2">{w.sygnatura}</span>
                     <span>{w.data} ({w.godzina}), {w.sala} · {w.przewodniczacy} ({w.rodzaj_sprawy})</span>
                   </div>
-                  {isAdmin && (
+                  <div className="flex items-center gap-3">
                     <button
-                      onClick={() => usunWokandeMutation.mutate({ data: { id: w.id } })}
-                      className="text-red-600 hover:underline"
+                      type="button"
+                      onClick={() => {
+                        setEdytowanaWokandaId(w.id);
+                        setSygnatura(w.sygnatura);
+                        setDataSprawy(w.data);
+                        setGodzina(w.godzina);
+                        setSala(w.sala);
+                        setWydzialWokandy(w.wydzial);
+                        setSedziaWokandy(w.przewodniczacy);
+                        setPrzedmiotWokandy(w.rodzaj_sprawy);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="inline-flex items-center gap-1 text-primary hover:underline"
                     >
-                      Usuń
+                      <Pencil className="h-3 w-3" /> Edytuj
                     </button>
-                  )}
+                    {isAdmin && (
+                      <button
+                        onClick={() => {
+                          if (confirm(`Usunąć sprawę ${w.sygnatura} z wokandy?`)) {
+                            usunWokandeMutation.mutate({ data: { id: w.id } });
+                          }
+                        }}
+                        className="text-red-600 hover:underline"
+                      >
+                        Usuń
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -635,22 +681,39 @@ function Panel() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              dodajOrzeczenieMutation.mutate({
-                data: {
-                  sygnatura: orzeczenieSygn.trim(),
-                  data_orzeczenia: orzeczenieData.trim(),
-                  wydzial: orzeczenieWydzial,
-                  rodzaj: orzeczenieRodzaj,
-                  sedzia: orzeczenieSedzia.trim(),
-                  przedmiot: orzeczeniePrzedmiot.trim(),
-                  sentencja: orzeczenieSentencja.trim(),
-                  uzasadnienie: orzeczenieUzasadnienie.trim(),
-                },
-              });
+              const payload = {
+                sygnatura: orzeczenieSygn.trim(),
+                data_orzeczenia: orzeczenieData.trim(),
+                wydzial: orzeczenieWydzial,
+                rodzaj: orzeczenieRodzaj,
+                sedzia: orzeczenieSedzia.trim(),
+                przedmiot: orzeczeniePrzedmiot.trim(),
+                sentencja: orzeczenieSentencja.trim(),
+                uzasadnienie: orzeczenieUzasadnienie.trim(),
+              };
+              if (edytowaneOrzeczenieId) {
+                edytujOrzeczenieMutation.mutate({ data: { id: edytowaneOrzeczenieId, ...payload } });
+              } else {
+                dodajOrzeczenieMutation.mutate({ data: payload });
+              }
             }}
             className="border border-border bg-surface p-4 text-xs font-sans"
           >
-            <h3 className="font-serif text-sm font-bold text-primary">Publikacja nowego orzeczenia</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-sm font-bold text-primary">
+                {edytowaneOrzeczenieId ? "Edycja orzeczenia" : "Publikacja nowego orzeczenia"}
+              </h3>
+              {edytowaneOrzeczenieId && (
+                <button
+                  type="button"
+                  onClick={wyczyscOrzeczenie}
+                  className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" /> Anuluj edycję
+                </button>
+              )}
+            </div>
+
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <div>
                 <label className="mb-1 block font-bold text-muted-foreground">Sygnatura akt:</label>
@@ -743,13 +806,22 @@ function Panel() {
                 />
               </div>
             </div>
-            <div className="mt-4 text-right">
+            <div className="mt-4 flex justify-end gap-2">
+              {edytowaneOrzeczenieId && (
+                <button
+                  type="button"
+                  onClick={wyczyscOrzeczenie}
+                  className="border border-border bg-background px-4 py-2 font-bold uppercase text-muted-foreground hover:bg-muted"
+                >
+                  Anuluj
+                </button>
+              )}
               <button
                 type="submit"
-                disabled={dodajOrzeczenieMutation.isPending}
-                className="bg-primary px-4 py-2 font-bold uppercase text-primary-foreground hover:bg-primary/90"
+                disabled={dodajOrzeczenieMutation.isPending || edytujOrzeczenieMutation.isPending}
+                className="bg-primary px-4 py-2 font-bold uppercase text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
               >
-                Opublikuj orzeczenie
+                {edytowaneOrzeczenieId ? "Zapisz zmiany" : "Opublikuj orzeczenie"}
               </button>
             </div>
           </form>
@@ -758,19 +830,43 @@ function Panel() {
             <h4 className="font-serif font-bold text-primary mb-3">Opublikowane orzeczenia ({orzeczenia.length})</h4>
             <div className="divide-y divide-border">
               {orzeczenia.map((o) => (
-                <div key={o.id} className="py-2 flex items-center justify-between">
+                <div key={o.id} className="py-2 flex items-center justify-between gap-3">
                   <div>
                     <span className="font-bold text-primary mr-2">{o.sygnatura}</span>
                     <span>{o.rodzaj} z dnia {o.data_orzeczenia} ({o.sedzia})</span>
                   </div>
-                  {isAdmin && (
+                  <div className="flex items-center gap-3">
                     <button
-                      onClick={() => usunOrzeczenieMutation.mutate({ data: { id: o.id } })}
-                      className="text-red-600 hover:underline"
+                      type="button"
+                      onClick={() => {
+                        setEdytowaneOrzeczenieId(o.id);
+                        setOrzeczenieSygn(o.sygnatura);
+                        setOrzeczenieData(o.data_orzeczenia);
+                        setOrzeczenieWydzial(o.wydzial);
+                        setOrzeczenieRodzaj(o.rodzaj);
+                        setOrzeczenieSedzia(o.sedzia);
+                        setOrzeczeniePrzedmiot(o.przedmiot);
+                        setOrzeczenieSentencja(o.sentencja);
+                        setOrzeczenieUzasadnienie(o.uzasadnienie || "");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="inline-flex items-center gap-1 text-primary hover:underline"
                     >
-                      Usuń
+                      <Pencil className="h-3 w-3" /> Edytuj
                     </button>
-                  )}
+                    {isAdmin && (
+                      <button
+                        onClick={() => {
+                          if (confirm(`Usunąć orzeczenie ${o.sygnatura}?`)) {
+                            usunOrzeczenieMutation.mutate({ data: { id: o.id } });
+                          }
+                        }}
+                        className="text-red-600 hover:underline"
+                      >
+                        Usuń
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -784,17 +880,34 @@ function Panel() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              dodajAktualnoscMutation.mutate({
-                data: {
-                  tytul: aktTytul.trim(),
-                  skrot: aktSkrot.trim(),
-                  kategoria: aktKategoria.trim(),
-                },
-              });
+              const payload = {
+                tytul: aktTytul.trim(),
+                skrot: aktSkrot.trim(),
+                kategoria: aktKategoria.trim(),
+              };
+              if (edytowanaAktualnoscId) {
+                edytujAktualnoscMutation.mutate({ data: { id: edytowanaAktualnoscId, ...payload } });
+              } else {
+                dodajAktualnoscMutation.mutate({ data: payload });
+              }
             }}
             className="border border-border bg-surface p-4 text-xs font-sans"
           >
-            <h3 className="font-serif text-sm font-bold text-primary">Publikacja ogłoszenia lub komunikatu</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-sm font-bold text-primary">
+                {edytowanaAktualnoscId ? "Edycja ogłoszenia / komunikatu" : "Publikacja ogłoszenia lub komunikatu"}
+              </h3>
+              {edytowanaAktualnoscId && (
+                <button
+                  type="button"
+                  onClick={wyczyscAktualnosc}
+                  className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" /> Anuluj edycję
+                </button>
+              )}
+            </div>
+
             <div className="mt-3 space-y-3">
               <div>
                 <label className="mb-1 block font-bold text-muted-foreground">Tytuł komunikatu:</label>
@@ -829,13 +942,22 @@ function Panel() {
                 />
               </div>
             </div>
-            <div className="mt-4 text-right">
+            <div className="mt-4 flex justify-end gap-2">
+              {edytowanaAktualnoscId && (
+                <button
+                  type="button"
+                  onClick={wyczyscAktualnosc}
+                  className="border border-border bg-background px-4 py-2 font-bold uppercase text-muted-foreground hover:bg-muted"
+                >
+                  Anuluj
+                </button>
+              )}
               <button
                 type="submit"
-                disabled={dodajAktualnoscMutation.isPending}
-                className="bg-primary px-4 py-2 font-bold uppercase text-primary-foreground hover:bg-primary/90"
+                disabled={dodajAktualnoscMutation.isPending || edytujAktualnoscMutation.isPending}
+                className="bg-primary px-4 py-2 font-bold uppercase text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
               >
-                Opublikuj komunikat
+                {edytowanaAktualnoscId ? "Zapisz zmiany" : "Opublikuj komunikat"}
               </button>
             </div>
           </form>
@@ -844,19 +966,38 @@ function Panel() {
             <h4 className="font-serif font-bold text-primary mb-3">Aktualne ogłoszenia ({aktualnosci.length})</h4>
             <div className="divide-y divide-border">
               {aktualnosci.map((a) => (
-                <div key={a.id} className="py-2 flex items-center justify-between">
+                <div key={a.id} className="py-2 flex items-center justify-between gap-3">
                   <div>
                     <span className="font-bold text-primary mr-2">{a.data}</span>
                     <span>{a.tytul}</span>
                   </div>
-                  {isAdmin && (
+                  <div className="flex items-center gap-3">
                     <button
-                      onClick={() => usunAktualnoscMutation.mutate({ data: { id: a.id } })}
-                      className="text-red-600 hover:underline"
+                      type="button"
+                      onClick={() => {
+                        setEdytowanaAktualnoscId(a.id);
+                        setAktTytul(a.tytul);
+                        setAktKategoria(a.kategoria);
+                        setAktSkrot(a.skrot);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="inline-flex items-center gap-1 text-primary hover:underline"
                     >
-                      Usuń
+                      <Pencil className="h-3 w-3" /> Edytuj
                     </button>
-                  )}
+                    {isAdmin && (
+                      <button
+                        onClick={() => {
+                          if (confirm(`Usunąć ogłoszenie „${a.tytul}”?`)) {
+                            usunAktualnoscMutation.mutate({ data: { id: a.id } });
+                          }
+                        }}
+                        className="text-red-600 hover:underline"
+                      >
+                        Usuń
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
