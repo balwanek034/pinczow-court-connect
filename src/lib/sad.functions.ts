@@ -72,23 +72,19 @@ const wniosekSchema = z.object({
 /* ---------------- PUBLICZNE ODCZYTY ---------------- */
 
 export const pobierzAktualnosci = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return listaAktualnosci(supabaseAdmin);
+  return listaAktualnosci();
 });
 
 export const pobierzOrzeczenia = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return listaOrzeczen(supabaseAdmin);
+  return listaOrzeczen();
 });
 
 export const pobierzWokande = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return listaWokandy(supabaseAdmin);
+  return listaWokandy();
 });
 
 export const pobierzPodmiotyKrs = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return listaPodmiotowKrs(supabaseAdmin);
+  return listaPodmiotowKrs();
 });
 
 export const zlozWniosekKrs = createServerFn({ method: "POST" })
@@ -119,7 +115,7 @@ export const zlozWniosekKrs = createServerFn({ method: "POST" })
 
 export const sprawdzStatusWnioskuKrs = createServerFn({ method: "GET" })
   .inputValidator((value: unknown) => z.object({ sygnatura: z.string().trim().min(3).max(80) }).parse(value))
-  .handler(async ({ data }) => {
+  .handler(async ({ data }): Promise<PublicznyStatusWnioskuKRS | null> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const clean = data.sygnatura.replace(/\s+/g, " ").trim().toUpperCase();
     const { data: row } = await supabaseAdmin
@@ -132,16 +128,16 @@ export const sprawdzStatusWnioskuKrs = createServerFn({ method: "GET" })
     return {
       sygnatura: row.sygnatura,
       nazwa: row.nazwa,
-      status: row.status as PublicznyStatusWnioskuKRS,
+      status: row.status as PublicznyStatusWnioskuKRS["status"],
       dataWplywu: row.data_wplywu,
       krsNadany: row.krs_nadany,
-      uzasadnienie: row.uzasadnienie_decyzji,
+      uzasadnienieDecyzji: row.uzasadnienie_decyzji,
     };
   });
 
 /* ---------------- OPERACJE PRACOWNIKÓW I ADMINISTRATORA ---------------- */
 
-export const pobierzWnioskiKrsPracownik = createServerFn({ method: "GET" })
+export const pobierzWnioskiKrs = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertPracownik(context.supabase, context.userId);
@@ -164,7 +160,6 @@ export const dodajAktualnosc = createServerFn({ method: "POST" })
         tytul: data.tytul,
         kategoria: data.kategoria,
         skrot: data.skrot,
-        autor_id: context.userId,
       })
       .select("*")
       .single();
@@ -174,16 +169,19 @@ export const dodajAktualnosc = createServerFn({ method: "POST" })
 
 export const edytujAktualnosc = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idSchema.extend({
-    tytul: z.string().trim().min(3).max(240),
-    kategoria: z.string().trim().min(2).max(80),
-    skrot: z.string().trim().min(3).max(10_000),
-  }).parse(d))
+  .inputValidator((d: unknown) =>
+    idSchema
+      .extend({
+        tytul: z.string().trim().min(3).max(240),
+        kategoria: z.string().trim().min(2).max(80),
+        skrot: z.string().trim().min(3).max(10_000),
+      })
+      .parse(d),
+  )
   .handler(async ({ data, context }) => {
-    await assertPracownik(context.supabase as never, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertPracownik(context.supabase, context.userId);
     const { id, ...reszta } = data;
-    const { error } = await supabaseAdmin.from("aktualnosci").update(reszta).eq("id", id);
+    const { error } = await context.supabase.from("aktualnosci").update(reszta).eq("id", id);
     if (error) throw new Error("Błąd zapisu edycji ogłoszenia.");
     return { ok: true };
   });
@@ -214,7 +212,6 @@ export const dodajOrzeczenie = createServerFn({ method: "POST" })
         przedmiot: data.przedmiot,
         sentencja: data.sentencja,
         uzasadnienie: data.uzasadnienie,
-        autor_id: context.userId,
       })
       .select("*")
       .single();
@@ -224,21 +221,24 @@ export const dodajOrzeczenie = createServerFn({ method: "POST" })
 
 export const edytujOrzeczenie = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idSchema.extend({
-    sygnatura: z.string().trim().min(3).max(80),
-    data_orzeczenia: z.string().trim().min(3).max(100),
-    wydzial: z.string().trim().min(2).max(120),
-    rodzaj: z.enum(["Wyrok", "Postanowienie"]),
-    sedzia: z.string().trim().min(2).max(240),
-    przedmiot: z.string().trim().min(3).max(500),
-    sentencja: z.string().trim().min(3).max(30_000),
-    uzasadnienie: z.string().trim().max(100_000).default(""),
-  }).parse(d))
+  .inputValidator((d: unknown) =>
+    idSchema
+      .extend({
+        sygnatura: z.string().trim().min(3).max(80),
+        data_orzeczenia: z.string().trim().min(3).max(100),
+        wydzial: z.string().trim().min(2).max(120),
+        rodzaj: z.enum(["Wyrok", "Postanowienie"]),
+        sedzia: z.string().trim().min(2).max(240),
+        przedmiot: z.string().trim().min(3).max(500),
+        sentencja: z.string().trim().min(3).max(30_000),
+        uzasadnienie: z.string().trim().max(100_000).default(""),
+      })
+      .parse(d),
+  )
   .handler(async ({ data, context }) => {
-    await assertPracownik(context.supabase as never, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertPracownik(context.supabase, context.userId);
     const { id, ...reszta } = data;
-    const { error } = await supabaseAdmin.from("orzeczenia").update(reszta).eq("id", id);
+    const { error } = await context.supabase.from("orzeczenia").update(reszta).eq("id", id);
     if (error) throw new Error("Błąd zapisu edycji orzeczenia.");
     return { ok: true };
   });
@@ -268,7 +268,6 @@ export const dodajWokande = createServerFn({ method: "POST" })
         wydzial: data.wydzial,
         przewodniczacy: data.przewodniczacy,
         rodzaj_sprawy: data.rodzaj_sprawy,
-        autor_id: context.userId,
       })
       .select("*")
       .single();
@@ -278,20 +277,23 @@ export const dodajWokande = createServerFn({ method: "POST" })
 
 export const edytujWokande = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idSchema.extend({
-    sygnatura: z.string().trim().min(3).max(80),
-    data: z.string().date(),
-    godzina: z.string().regex(/^\d{2}:\d{2}/),
-    sala: z.string().trim().min(1).max(100),
-    wydzial: z.string().trim().min(2).max(120),
-    przewodniczacy: z.string().trim().min(2).max(240),
-    rodzaj_sprawy: z.string().trim().min(2).max(500),
-  }).parse(d))
+  .inputValidator((d: unknown) =>
+    idSchema
+      .extend({
+        sygnatura: z.string().trim().min(3).max(80),
+        data: z.string().date(),
+        godzina: z.string().regex(/^\d{2}:\d{2}/),
+        sala: z.string().trim().min(1).max(100),
+        wydzial: z.string().trim().min(2).max(120),
+        przewodniczacy: z.string().trim().min(2).max(240),
+        rodzaj_sprawy: z.string().trim().min(2).max(500),
+      })
+      .parse(d),
+  )
   .handler(async ({ data, context }) => {
-    await assertPracownik(context.supabase as never, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertPracownik(context.supabase, context.userId);
     const { id, ...reszta } = data;
-    const { error } = await supabaseAdmin.from("wokanda").update(reszta).eq("id", id);
+    const { error } = await context.supabase.from("wokanda").update(reszta).eq("id", id);
     if (error) throw new Error("Błąd zapisu edycji wokandy.");
     return { ok: true };
   });
