@@ -35,10 +35,16 @@ const WYDZIALY = [
 
 function Wokanda() {
   const [start, setStart] = useState("2026-11-09");
-  useEffect(() => setStart(toISO(new Date())), []);
-
   const dni = useMemo(() => najblizszeDni(start, 6), [start]);
   const [aktywnyDzien, setAktywnyDzien] = useState<string>("2026-11-09");
+
+  useEffect(() => {
+    const dzis = toISO(new Date());
+    setStart(dzis);
+    const pierwszeDni = najblizszeDni(dzis, 6);
+    setAktywnyDzien(pierwszeDni[0] ?? dzis);
+  }, []);
+
   const [wydzial, setWydzial] = useState("Wszystkie");
   const [sygn, setSygn] = useState("");
 
