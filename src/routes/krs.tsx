@@ -643,12 +643,28 @@ function KrsStrona() {
                         onChange={(e) => setWForma(e.target.value)}
                         className="w-full border border-border bg-background px-3 py-1.5"
                       >
-                        <option value="SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ">Spółka z o.o.</option>
-                        <option value="SPÓŁKA AKCYJNA">Spółka Akcyjna (S.A.)</option>
-                        <option value="PROSTA SPÓŁKA AKCYJNA">Prosta Spółka Akcyjna (P.S.A.)</option>
-                        <option value="SPÓŁKA JAWNA">Spółka Jawna (Sp.j.)</option>
-                        <option value="STOWARZYSZENIE">Stowarzyszenie</option>
-                        <option value="FUNDACJA">Fundacja</option>
+<option value="SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ">Spółka z o.o.</option>
+<option value="SPÓŁKA AKCYJNA">Spółka Akcyjna (S.A.)</option>
+<option value="PROSTA SPÓŁKA AKCYJNA">Prosta Spółka Akcyjna (P.S.A.)</option>
+<option value="SPÓŁKA JAWNA">Spółka Jawna (Sp.j.)</option>
+<option value="SPÓŁKA PARTNERSKA">Spółka Partnerska (Sp.p.)</option>
+<option value="SPÓŁKA KOMANDYTOWA">Spółka Komandytowa (Sp.k.)</option>
+<option value="SPÓŁKA KOMANDYTOWO-AKCYJNA">Spółka Komandytowo-Akcyjna (S.K.A.)</option>
+<option value="STOWARZYSZENIE">Stowarzyszenie</option>
+<option value="FUNDACJA">Fundacja</option>
+<option value="SPÓŁDZIELNIA">Spółdzielnia</option>
+<option value="PRZEDSIĘBIORSTWO PAŃSTWOWE">Przedsiębiorstwo Państwowe</option>
+<option value="INSTYTUT BADAWCZY">Instytut Badawczy</option>
+<option value="SAMODZIELNY PUBLICZNY ZAKŁAD OPIEKI ZDROWOTNEJ">Samodzielny Publiczny Zakład Opieki Zdrowotnej (SPZOZ)</option>
+<option value="ZWIĄZEK ZAWODOWY">Związek Zawodowy</option>
+<option value="ZWIĄZEK PRACODAWCÓW">Związek Pracodawców</option>
+<option value="IZBA GOSPODARCZA">Izba Gospodarcza</option>
+<option value="ZWIĄZEK STOWARZYSZEŃ">Związek Stowarzyszeń</option>
+<option value="STOWARZYSZENIE KULTURY FIZYCZNEJ">Stowarzyszenie Kultury Fizycznej</option>
+<option value="ZWIĄZEK SPORTOWY">Związek Sportowy</option>
+<option value="POLSKI ZWIĄZEK SPORTOWY">Polski Związek Sportowy</option>
+<option value="TOWARZYSTWO UBEZPIECZEŃ WZAJEMNYCH">Towarzystwo Ubezpieczeń Wzajemnych</option>
+<option value="ODDZIAŁ PRZEDSIĘBIORCY ZAGRANICZNEGO">Oddział Przedsiębiorcy Zagranicznego</option>
                       </select>
                     </div>
 
