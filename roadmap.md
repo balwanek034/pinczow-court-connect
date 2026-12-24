@@ -14,3 +14,5 @@
 - [x] Podmiana zdjęcia budynku, na którym nadal widnieje nazwa Pińczowa
 - [x] Usuwanie, wykreślanie i bezpośrednie wpisy do KRS tylko dla administratora; pracownik dodaje treści i rozpatruje wnioski
 - [ ] Prawdziwe nazwiska kierownictwa (czeka na dane od użytkownika)
+
+- [x] Ujednolicone okna decyzji w panelach pracownika i administratora — sprawdzone potwierdzenie, anulowanie i obsługa klawiatury na koncie testowym

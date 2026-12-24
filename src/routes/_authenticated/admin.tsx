@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { PageShell } from "@/components/court/PageShell";
+import { CourtDialog } from "@/components/court/CourtDialog";
 import { NAZWY_ROL, useAuth, type Rola } from "@/hooks/useAuth";
 import {
   dodajPracownika,
@@ -577,8 +578,7 @@ function AdminTresc() {
 
       {/* --- URZĘDOWE OKNO 1: ZMIANA HASŁA --- */}
       {modalHasla && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md border border-border bg-surface p-6 shadow-2xl">
+        <CourtDialog title={"Reset hasła pracownika"} busy={resetowanie.isPending} onClose={() => setModalHasla(null)}> 
             <div className="mb-4 flex items-start justify-between border-b border-border pb-3">
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -590,10 +590,12 @@ function AdminTresc() {
               </div>
               <button
                 type="button"
-                onClick={() => setModalHasla(null)}
+                disabled={resetowanie.isPending}
+                onClick={() => { if (!(resetowanie.isPending)) setModalHasla(null); }}
                 className="text-muted-foreground hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden />
+                <span className="sr-only">Zamknij okno</span>
               </button>
             </div>
 
@@ -613,9 +615,11 @@ function AdminTresc() {
               className="space-y-4"
             >
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-primary">Nowe hasło (min. 8 znaków):</label>
+                <label htmlFor="nowe-haslo-pracownika" className="mb-1 block text-xs font-bold uppercase text-primary">Nowe hasło (min. 8 znaków):</label>
                 <div className="relative">
                   <input
+                    id="nowe-haslo-pracownika"
+                    autoComplete="new-password"
                     type={pokazHaslo ? "text" : "password"}
                     required
                     minLength={8}
@@ -638,7 +642,8 @@ function AdminTresc() {
               <div className="flex justify-end gap-2 border-t border-border pt-4">
                 <button
                   type="button"
-                  onClick={() => setModalHasla(null)}
+                  disabled={resetowanie.isPending}
+                onClick={() => { if (!(resetowanie.isPending)) setModalHasla(null); }}
                   className="border border-border bg-background px-4 py-2 text-xs font-bold uppercase text-muted-foreground hover:bg-muted"
                 >
                   Anuluj
@@ -652,29 +657,29 @@ function AdminTresc() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </CourtDialog>
       )}
 
       {/* --- URZĘDOWE OKNO 2: POTWIERDZENIE (ZAWIESZENIE / USUNIĘCIE) --- */}
       {modalPotwierdzenia && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md border border-border bg-surface p-6 shadow-2xl">
+        <CourtDialog title={modalPotwierdzenia.tytul} busy={usuwanie.isPending || zawieszanie.isPending || usuwanieSedziego.isPending} onClose={() => setModalPotwierdzenia(null)}> 
             <div className="mb-4 flex items-start justify-between border-b border-border pb-3">
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   Decyzja administracyjna
                 </div>
                 <h3 className="font-serif text-lg font-bold text-primary flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-amber-600" /> {modalPotwierdzenia.tytul}
+                  <AlertTriangle className="h-4 w-4 text-notice-foreground" /> {modalPotwierdzenia.tytul}
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setModalPotwierdzenia(null)}
+                disabled={usuwanie.isPending || zawieszanie.isPending || usuwanieSedziego.isPending}
+                onClick={() => { if (!(usuwanie.isPending || zawieszanie.isPending || usuwanieSedziego.isPending)) setModalPotwierdzenia(null); }}
                 className="text-muted-foreground hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden />
+                <span className="sr-only">Zamknij okno</span>
               </button>
             </div>
 
@@ -683,7 +688,8 @@ function AdminTresc() {
             <div className="flex justify-end gap-2 border-t border-border pt-4">
               <button
                 type="button"
-                onClick={() => setModalPotwierdzenia(null)}
+                disabled={usuwanie.isPending || zawieszanie.isPending || usuwanieSedziego.isPending}
+                onClick={() => { if (!(usuwanie.isPending || zawieszanie.isPending || usuwanieSedziego.isPending)) setModalPotwierdzenia(null); }}
                 className="border border-border bg-background px-4 py-2 text-xs font-bold uppercase text-muted-foreground hover:bg-muted"
               >
                 Anuluj
@@ -692,15 +698,14 @@ function AdminTresc() {
                 type="button"
                 onClick={() => modalPotwierdzenia.akcja()}
                 disabled={usuwanie.isPending || zawieszanie.isPending || usuwanieSedziego.isPending}
-                className={`px-5 py-2 text-xs font-bold uppercase tracking-wide text-white disabled:opacity-60 ${
-                  modalPotwierdzenia.typ === "danger" ? "bg-destructive hover:bg-destructive/90" : "bg-amber-700 hover:bg-amber-800"
+                className={`px-5 py-2 text-xs font-bold uppercase tracking-wide text-primary-foreground disabled:opacity-60 ${
+                  modalPotwierdzenia.typ === "danger" ? "bg-destructive hover:bg-destructive/90" : "bg-primary hover:bg-primary/90"
                 }`}
               >
-                {modalPotwierdzenia.tekstAkcji}
+                {usuwanie.isPending || zawieszanie.isPending || usuwanieSedziego.isPending ? "Zapisywanie…" : modalPotwierdzenia.tekstAkcji}
               </button>
             </div>
-          </div>
-        </div>
+        </CourtDialog>
       )}
     </PageShell>
   );

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useNoweZapytania } from "@/lib/zapytania-licznik";
 import { PageShell } from "@/components/court/PageShell";
+import { CourtDialog } from "@/components/court/CourtDialog";
 import { useWyloguj } from "@/components/court/UserMenu";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -257,6 +258,10 @@ function Panel() {
     ...poZapisie("Usunięto ogłoszenie."),
   });
 
+  const decyzjaPending = dodajPodmiotMutation.isPending || zatwierdzMutation.isPending || usunWniosekMutation.isPending ||
+    usunPodmiotMutation.isPending || usunWokandeMutation.isPending ||
+    usunOrzeczenieMutation.isPending || usunAktualnoscMutation.isPending;
+
   const oczekujaceWnioski = krsWnioski.filter((w) => w.status === "OCZEKUJE NA ROZPOZNANIE");
 
   if (loading) {
@@ -441,8 +446,7 @@ function Panel() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                dodajPodmiotMutation.mutate({
-                  data: {
+                const data = {
                     nazwa: krsNazwa.trim(),
                     formaPrawna: krsForma,
                     nip: krsNip.trim(),
@@ -450,7 +454,14 @@ function Panel() {
                     adres: krsAdres.trim(),
                     kapital: krsKapital.trim(),
                     zarzad: krsZarzad.trim(),
-                  },
+                  };
+                setModalPotwierdzenia({
+                  tytul: "Bezpośredni wpis do KRS",
+                  podtytul: "Czynność administratora rejestru",
+                  tresc: `Czy wpisać podmiot „${data.nazwa}” do Krajowego Rejestru Sądowego? System nada numer KRS.`,
+                  typ: "success",
+                  tekstAkcji: "Potwierdź wpis do KRS",
+                  akcja: () => dodajPodmiotMutation.mutate({ data }),
                 });
               }}
               className="border border-border bg-surface p-4 text-xs font-sans"
@@ -895,6 +906,10 @@ function Panel() {
                     <button
                       type="button"
                       onClick={() => {
+                        if (o.rodzaj === "Uchwała") {
+                          toast.error("Formularz edycji obsługuje wyroki i postanowienia, nie uchwały.");
+                          return;
+                        }
                         setEdytowaneOrzeczenieId(o.id);
                         setOrzeczenieSygn(o.sygnatura);
                         setOrzeczenieData(o.data_orzeczenia);
@@ -1073,8 +1088,7 @@ function Panel() {
 
       {/* --- URZĘDOWE OKNO 1: ZARZĄDZENIE O ZWROCIE WNIOSKU KRS --- */}
       {modalZwrotuKrs && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg border border-border bg-surface p-6 shadow-2xl">
+        <CourtDialog title={"Zarządzenie o zwrocie wniosku KRS"} busy={zwrocMutation.isPending} onClose={() => setModalZwrotuKrs(null)}> 
             <div className="mb-4 flex items-start justify-between border-b border-border pb-3">
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -1086,10 +1100,12 @@ function Panel() {
               </div>
               <button
                 type="button"
-                onClick={() => setModalZwrotuKrs(null)}
+                disabled={zwrocMutation.isPending}
+                onClick={() => { if (!(zwrocMutation.isPending)) setModalZwrotuKrs(null); }}
                 className="text-muted-foreground hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden />
+                <span className="sr-only">Zamknij okno</span>
               </button>
             </div>
 
@@ -1110,10 +1126,11 @@ function Panel() {
               className="space-y-4"
             >
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-primary">
+                <label htmlFor="powod-zwrotu-krs" className="mb-1 block text-xs font-bold uppercase text-primary">
                   Przyczyna zarządzenia zwrotu (braki formalne / opłata / błędy):
                 </label>
                 <textarea
+                  id="powod-zwrotu-krs"
                   rows={4}
                   required
                   value={powodZwrotuWpis}
@@ -1126,7 +1143,8 @@ function Panel() {
               <div className="flex justify-end gap-2 border-t border-border pt-4">
                 <button
                   type="button"
-                  onClick={() => setModalZwrotuKrs(null)}
+                  disabled={zwrocMutation.isPending}
+                onClick={() => { if (!(zwrocMutation.isPending)) setModalZwrotuKrs(null); }}
                   className="border border-border bg-background px-4 py-2 text-xs font-bold uppercase text-muted-foreground hover:bg-muted"
                 >
                   Anuluj
@@ -1134,20 +1152,18 @@ function Panel() {
                 <button
                   type="submit"
                   disabled={zwrocMutation.isPending}
-                  className="bg-amber-700 px-5 py-2 text-xs font-bold uppercase tracking-wide text-white hover:bg-amber-800 disabled:opacity-60"
+                  className="bg-primary px-5 py-2 text-xs font-bold uppercase tracking-wide text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                 >
                   {zwrocMutation.isPending ? "Zapisywanie…" : "Zarządź zwrot wniosku"}
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </CourtDialog>
       )}
 
       {/* --- URZĘDOWE OKNO 2: POTWIERDZENIE AKCJI SĄDOWYCH --- */}
       {modalPotwierdzenia && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md border border-border bg-surface p-6 shadow-2xl">
+        <CourtDialog title={modalPotwierdzenia.tytul} busy={decyzjaPending} onClose={() => setModalPotwierdzenia(null)}> 
             <div className="mb-4 flex items-start justify-between border-b border-border pb-3">
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -1155,19 +1171,21 @@ function Panel() {
                 </div>
                 <h3 className="font-serif text-lg font-bold text-primary flex items-center gap-2">
                   {modalPotwierdzenia.typ === "success" ? (
-                    <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                    <CheckCircle2 className="h-5 w-5 text-primary" />
                   ) : (
-                    <AlertTriangle className="h-5 w-5 text-amber-600" />
+                    <AlertTriangle className="h-5 w-5 text-notice-foreground" />
                   )}
                   {modalPotwierdzenia.tytul}
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setModalPotwierdzenia(null)}
+                disabled={decyzjaPending}
+                onClick={() => { if (!(decyzjaPending)) setModalPotwierdzenia(null); }}
                 className="text-muted-foreground hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden />
+                <span className="sr-only">Zamknij okno</span>
               </button>
             </div>
 
@@ -1176,7 +1194,8 @@ function Panel() {
             <div className="flex justify-end gap-2 border-t border-border pt-4">
               <button
                 type="button"
-                onClick={() => setModalPotwierdzenia(null)}
+                disabled={decyzjaPending}
+                onClick={() => { if (!(decyzjaPending)) setModalPotwierdzenia(null); }}
                 className="border border-border bg-background px-4 py-2 text-xs font-bold uppercase text-muted-foreground hover:bg-muted"
               >
                 Anuluj
@@ -1184,27 +1203,19 @@ function Panel() {
               <button
                 type="button"
                 onClick={() => modalPotwierdzenia.akcja()}
-                disabled={
-                  zatwierdzMutation.isPending ||
-                  usunWniosekMutation.isPending ||
-                  usunPodmiotMutation.isPending ||
-                  usunWokandeMutation.isPending ||
-                  usunOrzeczenieMutation.isPending ||
-                  usunAktualnoscMutation.isPending
-                }
-                className={`px-5 py-2 text-xs font-bold uppercase tracking-wide text-white disabled:opacity-60 ${
+                disabled={decyzjaPending}
+                className={`px-5 py-2 text-xs font-bold uppercase tracking-wide text-primary-foreground disabled:opacity-60 ${
                   modalPotwierdzenia.typ === "danger"
                     ? "bg-destructive hover:bg-destructive/90"
                     : modalPotwierdzenia.typ === "success"
-                    ? "bg-emerald-700 hover:bg-emerald-800"
-                    : "bg-amber-700 hover:bg-amber-800"
+                    ? "bg-primary hover:bg-primary/90"
+                    : "bg-primary hover:bg-primary/90"
                 }`}
               >
-                {modalPotwierdzenia.tekstAkcji}
+                {decyzjaPending ? "Zapisywanie…" : modalPotwierdzenia.tekstAkcji}
               </button>
             </div>
-          </div>
-        </div>
+        </CourtDialog>
       )}
     </PageShell>
   );
