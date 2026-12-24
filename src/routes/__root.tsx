@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -47,7 +48,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">Strona nie została wczytana</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          Strona nie została wczytana
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Wystąpił błąd. Spróbuj odświeżyć stronę lub wróć na stronę główną.
         </p>
@@ -79,9 +82,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
-      { name: "description", content: "Serwis internetowy Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
+      {
+        name: "description",
+        content: "Serwis internetowy Sądu Rejonowego Poznań – Stare Miasto w Poznaniu.",
+      },
       { property: "og:title", content: "Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
-      { property: "og:description", content: "Serwis internetowy Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
+      {
+        property: "og:description",
+        content: "Serwis internetowy Sądu Rejonowego Poznań – Stare Miasto w Poznaniu.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -118,16 +127,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const czyPortalOrzeczen = pathname.startsWith("/orzecznictwo");
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <div className="flex min-h-screen flex-col">
-          <SiteHeader />
+          {!czyPortalOrzeczen && <SiteHeader />}
           <div className="flex-1">
             <Outlet />
           </div>
-          <SiteFooter />
+          {!czyPortalOrzeczen && <SiteFooter />}
           <Toaster position="top-center" richColors />
         </div>
       </AuthProvider>
