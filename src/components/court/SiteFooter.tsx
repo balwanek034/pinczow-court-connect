@@ -19,7 +19,6 @@ export function SiteFooter() {
           <p className="font-bold">{SAD.nazwa}</p>
           <p>{SAD.adres}</p>
           <p className="mb-2">{SAD.kod}</p>
-          <p className="opacity-80">II Wydział Cywilny: {SAD.adresCywilnyII}</p>
           <p className="mt-2">Tel. centrala: {SAD.centrala}</p>
           <p>Faks: {SAD.faksAdm}</p>
           <p className="mt-2 opacity-80">
