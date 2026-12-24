@@ -85,7 +85,6 @@ function Index() {
       <div className="mx-auto grid max-w-6xl gap-4 px-4 py-6 lg:grid-cols-[236px_1fr_366px]">
         <LeftMenu />
 
-        {/* aktualności */}
         <section aria-labelledby="akt">
           <h2 id="akt" className="section-title">
             <MessageSquareText className="h-6 w-6 fill-primary text-surface" /> Aktualności
@@ -126,7 +125,6 @@ function Index() {
           </Link>
         </section>
 
-        {/* informacje */}
         <section aria-labelledby="info" className="space-y-0">
           <div className="bg-tile p-5 pt-4">
             <h2 id="info" className="section-title !mb-5 !border-0">
@@ -137,7 +135,7 @@ function Index() {
               <p className="mb-2 flex gap-3">
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <span>
-                  {SAD.adres} (siedziba główna), {SAD.adresCywilnyII} (II Wydział Cywilny), {SAD.kod}
+                  {SAD.adres}, {SAD.kod}
                 </span>
               </p>
               <p className="mb-1 flex items-center gap-3">
