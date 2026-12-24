@@ -55,10 +55,8 @@ const ZAKLADKI: { id: Zakladka; etykieta: string }[] = [
 function Orzecznictwo() {
   const { data: orzeczenia } = useSuspenseQuery(orzeczeniaQueryOptions());
 
-  // Zakładka (rodzaj orzeczenia)
   const [zakladka, setZakladka] = useState<Zakladka>("Wszystkie");
 
-  // Pola formularza (aktywne dopiero po kliknięciu „Szukaj” albo od razu na żywo)
   const [szukaneSlowa, setSzukaneSlowa] = useState("");
   const [sygnatura, setSygnatura] = useState("");
   const [wydzial, setWydzial] = useState("Wszystkie");
@@ -68,7 +66,6 @@ function Orzecznictwo() {
   const [dataDo, setDataDo] = useState("");
   const [rozwinFormularz, setRozwinFormularz] = useState(false);
 
-  // Zastosowane filtry (zatwierdzone przyciskiem „Szukaj” lub kliknięciem wydziału/zakładki)
   const [aktywneSlowa, setAktywneSlowa] = useState("");
   const [aktywnaSygnatura, setAktywnaSygnatura] = useState("");
   const [aktywnyWydzial, setAktywnyWydzial] = useState("Wszystkie");
@@ -174,9 +171,8 @@ function Orzecznictwo() {
   ]);
 
   return (
-    <div className="min-h-[70vh] bg-[#f4f1f3]">
-      {/* Bordowo-śliwkowy nagłówek Portalu Orzeczeń */}
-      <div className="border-b-4 border-[#4d1122] bg-gradient-to-r from-[#5a1428] via-[#741a33] to-[#4d1122] text-white">
+    <div className="flex min-h-screen flex-col bg-[#f4f1f3]">
+      <header className="border-b-4 border-[#4d1122] bg-gradient-to-r from-[#5a1428] via-[#741a33] to-[#4d1122] text-white shadow-sm">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-4 py-5">
           <div className="flex items-center gap-4">
             <img
@@ -198,18 +194,16 @@ function Orzecznictwo() {
 
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 border border-white/40 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Powrót do strony sądu
           </Link>
         </div>
-      </div>
+      </header>
 
-      {/* Główna treść */}
-      <div className="mx-auto max-w-[1180px] px-4 py-6">
+      <main className="mx-auto w-full max-w-[1180px] flex-1 px-4 py-6">
         <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
-          {/* Lewa kolumna: Wyszukiwanie */}
           <aside className="space-y-4">
             <div className="overflow-hidden border border-[#d6c9ce] bg-white shadow-xs">
               <div className="bg-[#6b1a30] px-4 py-2.5 text-xs font-bold tracking-wider text-white uppercase">
@@ -242,7 +236,7 @@ function Orzecznictwo() {
             </div>
 
             <div className="border border-[#d6c9ce] bg-white p-4 text-xs text-[#4a3940] shadow-xs">
-              <p className="mb-1 flex items-center gap-1.5 font-bold text-[#5a1428]">
+              <p className="mb-1.5 flex items-center gap-1.5 font-bold text-[#5a1428]">
                 <Scale className="h-3.5 w-3.5" />
                 Apelacja poznańska
               </p>
@@ -257,9 +251,7 @@ function Orzecznictwo() {
             </div>
           </aside>
 
-          {/* Prawa kolumna: formularz, wydziały, wyniki */}
           <div className="space-y-6">
-            {/* Formularz wyszukiwania */}
             <form
               onSubmit={handleSzukaj}
               className="border border-[#d6c9ce] bg-white p-5 shadow-xs"
@@ -300,7 +292,6 @@ function Orzecznictwo() {
                 </div>
               </div>
 
-              {/* Pasek rozwijania zaawansowanego formularza */}
               <button
                 type="button"
                 onClick={() => setRozwinFormularz((prev) => !prev)}
@@ -437,7 +428,6 @@ function Orzecznictwo() {
               </div>
             </form>
 
-            {/* Siatka wydziałów zamiast mapy Polski */}
             <section className="border border-[#d6c9ce] bg-white p-5 shadow-xs">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-serif text-base font-bold text-[#5a1428]">
@@ -486,7 +476,6 @@ function Orzecznictwo() {
               </div>
             </section>
 
-            {/* Lista wyników */}
             {przefiltrowane.length === 0 ? (
               <div className="border border-[#d6c9ce] bg-white p-8 text-center text-sm text-[#664e57]">
                 Brak orzeczeń spełniających wybrane kryteria wyszukiwania.
@@ -621,7 +610,64 @@ function Orzecznictwo() {
             )}
           </div>
         </div>
-      </div>
+      </main>
+
+      <footer className="mt-10 border-t-4 border-[#4d1122] bg-gradient-to-r from-[#4d1122] via-[#6b1a30] to-[#3f0d1b] text-white">
+        <div className="mx-auto grid max-w-[1180px] gap-6 px-4 py-8 text-xs sm:grid-cols-3">
+          <div>
+            <p className="mb-2 font-bold uppercase tracking-widest text-white/70">
+              Portal Orzeczeń
+            </p>
+            <p className="font-serif text-sm font-bold">
+              Sąd Rejonowy Poznań – Stare Miasto w Poznaniu
+            </p>
+            <p className="mt-1 text-white/80">ul. Młyńska 1a, 61-729 Poznań</p>
+            <p className="mt-1 text-white/70">Apelacja poznańska</p>
+          </div>
+          <div>
+            <p className="mb-2 font-bold uppercase tracking-widest text-white/70">
+              Na skróty
+            </p>
+            <ul className="space-y-1.5 text-white/90">
+              <li>
+                <Link to="/" className="hover:underline">
+                  Strona główna sądu
+                </Link>
+              </li>
+              <li>
+                <Link to="/wokanda" className="hover:underline">
+                  Wokanda
+                </Link>
+              </li>
+              <li>
+                <Link to="/krs" className="hover:underline">
+                  Krajowy Rejestr Sądowy
+                </Link>
+              </li>
+              <li>
+                <Link to="/kontakt" className="hover:underline">
+                  Kontakt z sądem
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p className="mb-2 font-bold uppercase tracking-widest text-white/70">
+              Informacja
+            </p>
+            <p className="leading-relaxed text-white/80">
+              Publiczna baza wyroków, postanowień i uchwał wydanych w Sądzie Rejonowym
+              Poznań – Stare Miasto w Poznaniu.
+            </p>
+          </div>
+        </div>
+        <div className="border-t border-white/15">
+          <div className="mx-auto max-w-[1180px] px-4 py-3 text-[11px] text-white/70">
+            Strona fikcyjna stworzona na potrzeby projektu Poznań Roleplay. Wszelkie dane
+            są demonstracyjne.
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
