@@ -37,10 +37,10 @@ export const Route = createFileRoute("/orzecznictwo")({
 
 const WYDZIALY = [
   "I Wydział Cywilny",
-  "II Wydział Cywilny",
-  "III Wydział Karny",
   "IV Wydział Rodzinny i Nieletnich",
   "V Wydział Ksiąg Wieczystych",
+  "VII Wydział Karny",
+  "VIII Wydział Gospodarczy, ds. Upadłościowych i Restrukturyzacyjnych i Pracy",
 ] as const;
 
 type Zakladka = "Wszystkie" | "Wyrok" | "Postanowienie" | "Uchwała";
