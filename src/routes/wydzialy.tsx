@@ -9,7 +9,7 @@ export const Route = createFileRoute("/wydzialy")({
       { title: "Wydziały sądu – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       {
         name: "description",
-        content: "Wydział Cywilny, Karny, Rodzinny i Nieletnich oraz Ksiąg Wieczystych – sekretariaty i kontakt.",
+        content: "I Cywilny, IV Rodzinny i Nieletnich, V Ksiąg Wieczystych, VII Karny oraz VIII Gospodarczy, ds. Upadłościowych i Restrukturyzacyjnych i Pracy – sekretariaty i kontakt.",
       },
       { property: "og:title", content: "Wydziały – Sąd Rejonowy Poznań – Stare Miasto w Poznaniu" },
       { property: "og:description", content: "Sekretariaty, telefony i właściwość wydziałów Sądu Rejonowego Poznań – Stare Miasto w Poznaniu." },
@@ -28,7 +28,7 @@ function Wydzialy() {
       </p>
       <div className="space-y-5">
         {WYDZIALY.map((w) => (
-          <section key={w.id} id={w.id} className="border border-border">
+          <section key={w.id || w.numer} id={w.id || undefined} className="border border-border">
             <div className="flex items-center gap-3 border-b border-border bg-muted px-4 py-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-crimson text-sm font-black text-crimson-foreground">
                 {w.numer}
