@@ -32,7 +32,6 @@ function GodzinyUrzedowania() {
           <h2 className="mb-2 font-bold text-primary">{SAD.nazwa}</h2>
           <p>{SAD.adres}</p>
           <p>{SAD.kod}</p>
-          <p className="mt-2 text-muted-foreground">II Wydział Cywilny: {SAD.adresCywilnyII}, 61-693 Poznań</p>
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             <dt className="text-muted-foreground">Tel. centrala:</dt>
             <dd className="font-bold">{SAD.centrala}</dd>
@@ -84,7 +83,7 @@ function GodzinyUrzedowania() {
       <table className="w-full border border-border text-sm">
         <tbody>
           {WYDZIALY.map((w) => (
-            <tr key={w.id} className="border-t border-border first:border-t-0">
+            <tr key={w.id || w.numer} className="border-t border-border first:border-t-0">
               <td className="px-3 py-2">{w.numer} {w.nazwa} – sekretariat</td>
               <td className="whitespace-nowrap px-3 py-2 font-bold">{w.tel}</td>
             </tr>
