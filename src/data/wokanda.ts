@@ -21,7 +21,7 @@ const SZABLONY: Record<string, { sale: string[]; rep: Record<string, string[]> }
       P: ["o przywrócenie do pracy", "o wynagrodzenie za pracę"],
     },
   },
-  "III Wydział Karny": {
+  "VII Wydział Karny": {
     sale: ["Sala nr 2, parter (ul. Młyńska 1a)", "Sala nr 5, I piętro (ul. Młyńska 1a)"],
     rep: {
       K: ["art. 178a § 1 kk", "art. 279 § 1 kk", "art. 207 § 1 kk", "art. 157 § 2 kk", "art. 244 kk", "art. 62 ust. 1 ustawy o przeciwdziałaniu narkomanii"],
