@@ -72,7 +72,7 @@ function Logowanie() {
           </div>
           <p className="text-muted-foreground">
             Interesanci mogą sprawdzić stan swoich spraw w{" "}
-            <a href="https://poznan-staremiasto.sr.gov.pl/" target="_blank" rel="noreferrer" className="gov-link underline">
+            <a href="" target="_blank" rel="noreferrer" className="gov-link underline">
               Portalu Informacyjnym Sądów Powszechnych
             </a>
             .
