@@ -27,14 +27,14 @@ export const Route = createFileRoute("/wokanda")({
 const WYDZIALY = [
   "Wszystkie",
   "I Wydział Cywilny",
-  "II Wydział Cywilny",
-  "III Wydział Karny",
   "IV Wydział Rodzinny i Nieletnich",
   "V Wydział Ksiąg Wieczystych",
+  "VII Wydział Karny",
+  "VIII Wydział Gospodarczy, ds. Upadłościowych i Restrukturyzacyjnych i Pracy",
 ];
 
 function Wokanda() {
-   const [start, setStart] = useState("2026-11-09");
+  const [start, setStart] = useState("2026-11-09");
   const dni = useMemo(() => najblizszeDni(start, 6), [start]);
   const [aktywnyDzien, setAktywnyDzien] = useState<string>("2026-11-09");
 
@@ -43,7 +43,6 @@ function Wokanda() {
     setStart(dzis);
     setAktywnyDzien(dzis);
   }, []);
-
 
   const [wydzial, setWydzial] = useState("Wszystkie");
   const [sygn, setSygn] = useState("");
@@ -67,10 +66,9 @@ function Wokanda() {
         Terminy mogą ulec zmianie – aktualne informacje dostępne są w Portalu Informacyjnym.
       </p>
 
-      {/* Pasek wyboru daty */}
       <div className="mb-5 border border-border bg-surface p-3">
         <label className="mb-2 block text-xs font-bold uppercase text-primary">Wybierz datę posiedzenia:</label>
-        
+
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-1">
             {dni.map((d) => {
@@ -110,7 +108,6 @@ function Wokanda() {
         </div>
       </div>
 
-      {/* Filtry */}
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <label className="text-xs font-bold text-primary">
           Wydział
@@ -135,7 +132,6 @@ function Wokanda() {
         </label>
       </div>
 
-      {/* Tabela wokandy */}
       <div className="overflow-x-auto">
         <table className="w-full border border-border text-sm">
           <thead>
