@@ -822,11 +822,11 @@ function Panel() {
                   onChange={(e) => setOrzeczenieWydzial(e.target.value)}
                   className="w-full border border-border bg-background px-3 py-1.5"
                 >
-                  <option>I Wydział Cywilny</option>
-                  <option>II Wydział Cywilny</option>
-                  <option>III Wydział Karny</option>
-                  <option>IV Wydział Rodzinny i Nieletnich</option>
-                  <option>V Wydział Ksiąg Wieczystych</option>
+<option>I Wydział Cywilny</option>
+<option>IV Wydział Rodzinny i Nieletnich</option>
+<option>V Wydział Ksiąg Wieczystych</option>
+<option>VII Wydział Karny</option>
+<option>VIII Wydział Gospodarczy, ds. Upadłościowych i Restrukturyzacyjnych i Pracy</option>
                 </select>
               </div>
               <div>
